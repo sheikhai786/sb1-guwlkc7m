@@ -13,7 +13,15 @@ import ReplayKit
                         LivePreview(controller: live).frame(height: 300).background(.black).clipShape(RoundedRectangle(cornerRadius: 16))
                         Text(live.status).font(.callout).accessibilityLabel("Status: \(live.status)")
                         Button(live.running ? "Stop receiver" : "1. Start receiver") { live.running ? live.stop() : live.start() }.buttonStyle(.borderedProminent)
-                        HStack { Text("2. Start screen broadcast"); BroadcastButton().frame(width: 56, height: 56) }
+                        VStack(alignment: .leading, spacing: 10) {
+                            Text("2. Start screen broadcast")
+                            BroadcastButton().frame(width: 64, height: 64).fixedSize()
+                                .background(Color.white).clipShape(RoundedRectangle(cornerRadius: 12))
+                            Text("Tap the recording symbol above, then Start Broadcast. If Seagull Next Capture is missing, reinstall keeping app extensions.")
+                                .font(.footnote).foregroundStyle(.secondary)
+                            Text("Capture messages received: \(live.receivedFrames)")
+                                .font(.caption.monospacedDigit())
+                        }
                         Button("3. Open floating view, then Messages") { live.floatWindow() }.buttonStyle(.bordered).disabled(!live.pipPossible || !live.running)
                         Text("Screen broadcasting can capture anything visible, including messages. Processing stays on this iPhone; audio is discarded. Stop broadcasting in Control Center when finished.").font(.footnote).foregroundStyle(.secondary)
                         Divider()
@@ -34,7 +42,15 @@ import ReplayKit
 struct BroadcastButton: UIViewRepresentable {
     func makeUIView(context: Context) -> RPSystemBroadcastPickerView {
         let picker = RPSystemBroadcastPickerView(frame: CGRect(x:0,y:0,width:56,height:56))
-        picker.preferredExtension = (Bundle.main.bundleIdentifier ?? "org.seagull.next") + ".broadcast"
+        // Read the installed extension ID: personal signing may rewrite bundle IDs.
+        if let plugins = Bundle.main.builtInPlugInsURL,
+           let urls = try? FileManager.default.contentsOfDirectory(at: plugins, includingPropertiesForKeys: nil) {
+            picker.preferredExtension = urls.compactMap { Bundle(url: $0) }.first {
+                ($0.infoDictionary?["NSExtension"] as? [String: Any])?["NSExtensionPointIdentifier"] as? String == "com.apple.broadcast-services-upload"
+            }?.bundleIdentifier
+        }
+        picker.overrideUserInterfaceStyle = .light
+        picker.tintColor = .black
         picker.showsMicrophoneButton = false
         return picker
     }

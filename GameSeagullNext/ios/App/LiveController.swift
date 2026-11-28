@@ -12,6 +12,7 @@ final class LiveController: NSObject, ObservableObject, AVPictureInPictureSample
     @Published var assisted = true
     @Published var brightLines = true
     @Published var frame: Frame?
+    @Published var receivedFrames = 0
     private var pip: AVPictureInPictureController?
     private var listener: NWListener?
     private var peer: FramedConnection?
@@ -41,6 +42,8 @@ final class LiveController: NSObject, ObservableObject, AVPictureInPictureSample
     }
     func start() {
         guard !running else { return }
+        paused = false
+        receivedFrames = 0
         do {
             try AVAudioSession.sharedInstance().setCategory(.playback, mode: .moviePlayback, options: [.mixWithOthers])
             try AVAudioSession.sharedInstance().setActive(true)
@@ -52,8 +55,14 @@ final class LiveController: NSObject, ObservableObject, AVPictureInPictureSample
                 guard self.peer == nil else { connection.cancel(); return }
                 let peer = FramedConnection(connection)
                 self.peer = peer
+                self.status = "Capture connected; waiting for frame data."
                 peer.onMessage = { [weak self] data in
-                    guard let self = self, let incoming = try? JSONDecoder().decode(Frame.self, from: data) else { return }
+                    guard let self = self else { return }
+                    guard let incoming = try? JSONDecoder().decode(Frame.self, from: data) else {
+                        self.status = "Capture connected, but received invalid frame data."
+                        return
+                    }
+                    self.receivedFrames += 1
                     self.frame = incoming
                     self.status = incoming.reason
                 }
@@ -98,7 +107,7 @@ final class LiveController: NSObject, ObservableObject, AVPictureInPictureSample
         guard CVPixelBufferCreate(kCFAllocatorDefault, 360, 640, kCVPixelFormatType_32BGRA, attrs as CFDictionary, &pixel) == kCVReturnSuccess, let pixel = pixel else { return }
         CVPixelBufferLockBaseAddress(pixel, [])
         if let context = CGContext(data: CVPixelBufferGetBaseAddress(pixel), width: 360, height: 640, bitsPerComponent: 8, bytesPerRow: CVPixelBufferGetBytesPerRow(pixel), space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue), let cg = image.cgImage {
-            context.translateBy(x: 0, y: 640); context.scaleBy(x: 1, y: -1)
+            // Copy the CGImage directly; the previous extra Y flip inverted the video.
             context.draw(cg, in: CGRect(x: 0, y: 0, width: 360, height: 640))
         }
         CVPixelBufferUnlockBaseAddress(pixel, [])
