@@ -14,6 +14,9 @@ struct Frame: Decodable {
     let analysisMS: Double?
     let aimConfidence: Double?
     let scratch: Bool?
+    let firstBall: Int?
+    let tableJPEG: String?
+    let photoRect: [Double]?
 }
 
 // UI state is independent of frame arrival. Retain a dim, explicitly paused map
@@ -64,5 +67,18 @@ struct LivePresentation {
         guard let good = lastGood, let time = good.capturedAt,
               now >= time, now-time <= 2 else { return nil }
         return good
+    }
+}
+
+// Pure coordinate mapping, shared by photo and line rendering; tested without UIKit.
+struct PreviewTransform {
+    let rect: [Double]
+    let flip: Bool
+    var vertical: Bool { rect[3] > rect[2] }
+    var angle: Double { (vertical ? Double.pi/2 : 0) + (flip ? Double.pi : 0) }
+    var scale: Double { min(608/(vertical ? rect[3] : rect[2]), 258/(vertical ? rect[2] : rect[3])) }
+    func point(_ p: [Double]) -> [Double] {
+        let x=(p[0]-rect[0]-rect[2]/2)*scale, y=(p[1]-rect[1]-rect[3]/2)*scale
+        return [320+x*cos(angle)-y*sin(angle),164+x*sin(angle)+y*cos(angle)]
     }
 }

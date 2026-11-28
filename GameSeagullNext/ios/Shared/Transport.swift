@@ -1,8 +1,9 @@
 import Foundation
 import Network
 
-// Loopback geometry only. No screen images, cloud server, App Group or LAN listener.
-// Prototype IPC: same-device third-party processes are not authenticated. Do not send private content.
+// Loopback table crop and geometry only. No cloud server, App Group or LAN listener.
+// Prototype IPC: same-device third-party processes are not authenticated.
+// Only a verified table crop is sent; full-screen images are never transmitted.
 final class FramedConnection {
     let connection: NWConnection
     var onMessage: ((Data) -> Void)?

@@ -58,6 +58,8 @@ int main(){
  int cueCount=0;for(auto b:v.balls)cueCount+=b.kind==cue;check(cueCount==1,"unique white cue classified");
  std::ofstream("artifacts/synthetic-state.json")<<json(v);
  std::ofstream ppm("artifacts/synthetic-frame.ppm",std::ios::binary);ppm<<"P6\n"<<f.w<<' '<<f.h<<"\n255\n";for(int y=0;y<f.h;++y)for(int x=0;x<f.w;++x){auto i=y*f.stride+x*4;char rgb[3]={(char)f.p[i+2],(char)f.p[i+1],(char)f.p[i]};ppm.write(rgb,3);}ppm.close();
+ Fixture ring=f;ring.circle({220,410},7,245,245,245);ring.circle({220,410},5,28,125,112);
+ check(ring.detect().balls.size()==3,"hollow aiming ring is not an object ball");
  // Simulate the dark status/diagram PiP hiding a corner and interior balls.
  Fixture covered=f;covered.rect(20,35,150,230,16,18,31);
  auto blocked=covered.detect();check(!blocked.valid&&blocked.reason.find("obstructed")!=std::string::npos,"large PiP obstruction rejected before pocket inference");

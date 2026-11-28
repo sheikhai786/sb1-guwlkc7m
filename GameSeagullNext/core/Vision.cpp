@@ -24,7 +24,7 @@ State detectBGRA(const uint8_t*p,int w,int h,int stride){
  auto cs=components(mask,w,h);if(cs.empty())return s;
  auto table=std::max_element(cs.begin(),cs.end(),[](auto&a,auto&b){return a.ids.size()<b.ids.size();});
  double tw=table->r-table->l+1,th=table->b-table->t+1,aspect=std::max(tw,th)/std::min(tw,th);
- if(table->ids.size()<w*h*.12||aspect<1.5||aspect>2.35||table->ids.size()/(tw*th)<.70)return s;
+ if(table->ids.size()<w*h*.20||aspect<1.5||aspect>2.35||table->ids.size()/(tw*th)<.70)return s;
  s.table={double(table->l),double(table->t),double(table->r),double(table->b),{},0};
  // A PiP/status panel can cover balls AND resemble black pocket mouths. Reject
  // large dark regions inside the playing surface before any pocket inference.
@@ -76,6 +76,12 @@ State detectBGRA(const uint8_t*p,int w,int h,int stride){
  }
  std::sort(candidates.begin(),candidates.end(),[](auto a,auto b){return a.score>b.score;});
  for(auto c:candidates){
+  int filled=0,total=0;
+  for(int yy=int(c.p.y-c.r*.45);yy<=c.p.y+c.r*.45;++yy)for(int xx=int(c.p.x-c.r*.45);xx<=c.p.x+c.r*.45;++xx){
+   if(length(V{double(xx),double(yy)}-c.p)>c.r*.45)continue;
+   filled+=difference(im.at(xx,yy));++total;
+  }
+  if(filled<std::max(1,total)*60)continue;
   bool close=false;for(auto b:s.balls)if(length(b.p-c.p)<(b.r+c.r)*.82)close=true;
   if(close||!s.table.inside(c.p,c.r*.9))continue;
   // Do not mistake an isolated fragment of a pocket for a ball.
@@ -116,7 +122,25 @@ State detectBGRA(const uint8_t*p,int w,int h,int stride){
   }scores[a]=seen>r*2?score/seen:0;if(scores[a]>best){best=scores[a];bestAngle=a;}
  }
  for(int a=0;a<360;++a){int diff=std::abs(a-bestAngle);diff=std::min(diff,360-diff);if(diff>12)runner=std::max(runner,scores[a]);}
- if(best>.65&&best-runner>.15){double a=bestAngle*3.141592653589793/180;s.aim={std::cos(a),std::sin(a)};s.aimConfidence=best;}
+ if(best>.65&&best-runner>.15){
+  // Refine on the length of the visible guide, not only the first few pixels.
+  // A one-degree/near-cue estimate caused false grazing collisions at distance.
+  double refined=bestAngle,most=-1;
+  for(double angle=bestAngle-5;angle<=bestAngle+5;angle+=.1){
+   double a=angle*3.141592653589793/180;V d{std::cos(a),std::sin(a)};
+   double count=0,gap=0;
+   for(double dist=r*1.8;dist<std::hypot(tw,th);dist+=.5){
+    V q=cp+d*dist;if(!t.inside(q,r))break;
+    bool onBall=false;for(int j=0;j<(int)s.balls.size();++j)if(j!=ci&&length(s.balls[j].p-q)<r*1.15)onBall=true;
+    auto c=im.at(int(std::round(q.x)),int(std::round(q.y)));
+    bool white=std::min({c.r,c.g,c.b})>180&&std::max({c.r,c.g,c.b})-std::min({c.r,c.g,c.b})<45;
+    if(white&&!onBall){count+=1;gap=0;}else gap+=.5;
+    if(gap>r*3)break;
+   }
+   if(count>most){most=count;refined=angle;}
+  }
+  double a=refined*3.141592653589793/180;s.aim={std::cos(a),std::sin(a)};s.aimConfidence=best;
+ }
  return s;
 }
 }

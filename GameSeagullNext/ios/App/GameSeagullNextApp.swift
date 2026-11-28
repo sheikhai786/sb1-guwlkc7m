@@ -8,8 +8,8 @@ import ReplayKit
             NavigationStack {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 18) {
-                        Text("Live table assistant").font(.largeTitle.bold())
-                        Text("Experimental shot guidance. Keep the small floating window above the table so it cannot hide balls or pockets.").foregroundStyle(.secondary)
+                        Text("Seagull Next").font(.largeTitle.bold())
+                        Text("See your actual table with predicted paths as you aim. Keep the floating window clear of balls and pockets.").foregroundStyle(.secondary)
                         LivePreview(controller: live).frame(height: 185).background(.black).clipShape(RoundedRectangle(cornerRadius: 16))
                         Text(live.status).font(.callout).accessibilityLabel("Status: \(live.status)")
                         Button(live.running ? "Stop receiver" : "1. Start receiver") { live.running ? live.stop() : live.start() }.buttonStyle(.borderedProminent)
@@ -23,10 +23,15 @@ import ReplayKit
                                 .font(.caption.monospacedDigit())
                         }
                         Button("3. Open floating view, then Messages") { live.floatWindow() }.buttonStyle(.bordered).disabled(!live.pipPossible || !live.running)
-                        Text("Screen broadcasting can capture anything visible, including messages. Processing stays on this iPhone; audio is discarded. Stop broadcasting in Control Center when finished.").font(.footnote).foregroundStyle(.secondary)
+                        Text("Screen broadcasting can capture anything visible, including messages. The cropped table image and geometry stay on this iPhone; audio is discarded. Stop broadcasting in Control Center when finished.").font(.footnote).foregroundStyle(.secondary)
                         Divider()
                         Toggle("Enable assistance", isOn: $live.config.enabled)
-                        Toggle("Show suggested shot instead of my aim", isOn: $live.assisted)
+                        Picker("Guidance", selection: $live.assisted) {
+                            Text("Current aim").tag(false)
+                            Text("Suggested shot").tag(true)
+                        }.pickerStyle(.segmented)
+                        Text("Current aim follows your cue. White = cue path; cyan = struck ball; orange = cue after contact.").font(.footnote).foregroundStyle(.secondary)
+                        Toggle("Rotate preview 180°", isOn: $live.flipPreview)
                         Toggle("Banks and combinations", isOn: $live.config.advanced)
                         Toggle("Bright guidelines", isOn: $live.brightLines)
                         Picker("My group", selection: $live.config.group) { Text("Open / unknown").tag(0); Text("Solids").tag(2); Text("Stripes").tag(3) }

@@ -1,0 +1,30 @@
+[
+  {
+    "fixture": "IMG_8734.jpeg",
+    "balls": 7,
+    "aimAngleDegrees": 4.600023249606511,
+    "firstPathEnd": [
+      494.75,
+      188.945
+    ],
+    "firstHitBallCenter": [
+      403.0,
+      201.0
+    ],
+    "notes": "Supplied development images, not live device or held-out validation."
+  },
+  {
+    "fixture": "IMG_8735.jpeg",
+    "balls": 7,
+    "aimAngleDegrees": -31.099772119432807,
+    "firstPathEnd": [
+      279.64,
+      102.489
+    ],
+    "firstHitBallCenter": [
+      287.0,
+      95.0
+    ],
+    "notes": "Supplied development images, not live device or held-out validation."
+  }
+]

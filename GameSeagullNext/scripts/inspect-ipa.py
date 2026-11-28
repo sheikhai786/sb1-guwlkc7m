@@ -27,13 +27,17 @@ with zipfile.ZipFile(ipa) as archive:
         bundles.append({"id": info["CFBundleIdentifier"], "version": info["CFBundleShortVersionString"],
                         "minimumOS": info["MinimumOSVersion"], "executable": executable,
                         "architecture": "arm64", "bytes": len(binary)})
+    app_info = plistlib.loads(archive.read(app + "Info.plist"))
+    assert app_info["CFBundleIcons"]["CFBundlePrimaryIcon"]["CFBundleIconName"] == "AppIcon", "Missing Home Screen icon declaration"
+    assert app + "Assets.car" in names, "Missing compiled app icon assets"
+    assert any(n.startswith(app+"AppIcon") and n.endswith(".png") for n in names), "Missing device app icon PNG"
     ext = plistlib.loads(archive.read(extension + "Info.plist"))["NSExtension"]
     assert ext["NSExtensionPointIdentifier"] == "com.apple.broadcast-services-upload"
     assert ext["RPBroadcastProcessMode"] == "RPBroadcastProcessModeSampleBuffer"
     assert not any(n.endswith("embedded.mobileprovision") for n in names)
 manifest = {"file": ipa.name, "bytes": ipa.stat().st_size,
             "sha256": hashlib.sha256(ipa.read_bytes()).hexdigest(), "bundles": bundles,
-            "signing": "unsigned: personal signing required", "deviceTested": False}
+            "signing": "unsigned: personal signing required", "deviceTested": False, "appIconVerified": True}
 output = ipa.with_suffix(".manifest.json")
 output.write_text(json.dumps(manifest, indent=2) + "\n")
 print(output.read_text())

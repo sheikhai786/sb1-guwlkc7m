@@ -1,12 +1,14 @@
-Version 0.1.2 (build 3): compact viewer and obstruction handling.
+Version 0.1.3 (build 4): actual-table preview, current aim, and Home Screen icon.
 
-- Changes PiP from a tall portrait panel to a 16:9 landscape panel. The table map is rotated clockwise; the top of the phone maps to the right. Keep the window above the real table; pinch smaller if needed.
-- Uses one persistent table canvas with a small status strip. Uncertain or missing capture hides advice immediately. A dim map can remain for at most two seconds and is labeled PAUSED, then clears. Advice resumes only after three consistent valid detections.
-- Rejects large dark obstructions inside the table instead of letting the PiP background impersonate pockets. Uses a non-green miniature so the detector cannot treat its own rendering as felt.
-- Shows either a suggested shot or observed-aim trajectories, not both at once.
-- Corrects the black-ball classification case with a large white number spot.
-- Adds obstruction regression tests and Swift presentation sequence tests, run before iOS packaging.
+- Opens in Current aim mode. Suggested shot is a separate, explicitly selected mode.
+- Uses a JPEG crop of the captured table rather than colored substitute balls. Image and overlays use the same coordinate mapping. Highlighted cyan ring identifies the predicted first struck ball.
+- White arrows show the cue route, cyan shows the object-ball route, and a short dashed orange arrow shows initial cue motion after contact. Prediction is limited to one rail rebound per traced path. No measured power or spin is implied.
+- Landscape crops are not automatically rotated. Portrait crops rotate clockwise to fit the compact viewer. A Rotate preview 180 degrees switch is available if the capture orientation differs from the physical display.
+- Rejects hollow aim circles as balls and refines direction against more of the visible cue guideline. Both supplied landscape development screenshots detect seven balls; the first traces to the cushion first, and the second strikes the green ball.
+- Adds an original seagull/8-ball Home Screen icon, compiled into the app and checked during package inspection.
 
-Verification: host C++ tests, supplied screenshot analysis, and CI tests/build are separate from live device verification. The new presentation and continuous gameplay performance still require a device check. Classification remains approximate (a green stripe in a supplied image is still classified as solid). No ball numbers or calibrated power. This is not an aimbot and cannot move the cue or take shots.
+Privacy: only a detected table crop and geometry travel over the existing same-device loopback connection. Full-screen pictures are not transmitted or stored. Loopback IPC is not authenticated against other processes on the same device. No cloud image processing or telemetry.
 
-Download GameSeagullNext-UNSIGNED.ipa and install through the existing AltStore setup, retaining the broadcast extension. Use the same account to update the existing app. Stop the old broadcast and PiP first, then start the receiver, broadcast, and compact floating view. No need to reinstall AltStore or change Developer Mode.
+Verification is limited to automated tests, supplied development-image replay and cloud compilation/package inspection. The updated photo transport, rendering alignment, latency and icon appearance still need physical-device verification. This remains a prototype shot viewer; it does not control GamePigeon, draw over the original game, recognize ball numbers reliably, or guarantee correct physics.
+
+Install the new unsigned IPA through your existing AltStore setup with AltServer reachable; retain app extensions. Stop the old broadcast first. Open Seagull Next, leave Current aim selected, start receiver and broadcast, open the floating viewer, and keep it clear of the real table. White/cyan/orange paths now refer to the recognizable balls in the actual table crop.

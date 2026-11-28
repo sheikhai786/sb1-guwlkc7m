@@ -23,8 +23,10 @@ for p in allpaths:
     files[rel] = obj('file:'+rel,f'{{isa = PBXFileReference; lastKnownFileType = {kind}; path = {quote(rel)}; sourceTree = "<group>";}}')
 privacy = 'ios/Shared/PrivacyInfo.xcprivacy'
 files[privacy] = obj('file:'+privacy, f'{{isa = PBXFileReference; lastKnownFileType = text.xml; path = {quote(privacy)}; sourceTree = "<group>";}}')
+assets = 'ios/App/Assets.xcassets'
+files[assets] = obj('file:'+assets, f'{{isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = {quote(assets)}; sourceTree = "<group>";}}')
 products=[]; targets=[]
-base={'IPHONEOS_DEPLOYMENT_TARGET':'16.0','SDKROOT':'iphoneos','SWIFT_VERSION':'5.0','CLANG_CXX_LANGUAGE_STANDARD':'c++17','CLANG_ENABLE_MODULES':'YES','CLANG_ENABLE_OBJC_ARC':'YES','TARGETED_DEVICE_FAMILY':'1,2','CURRENT_PROJECT_VERSION':'3','MARKETING_VERSION':'0.1.2','CODE_SIGN_STYLE':'Automatic','GENERATE_INFOPLIST_FILE':'NO'}
+base={'IPHONEOS_DEPLOYMENT_TARGET':'16.0','SDKROOT':'iphoneos','SWIFT_VERSION':'5.0','CLANG_CXX_LANGUAGE_STANDARD':'c++17','CLANG_ENABLE_MODULES':'YES','CLANG_ENABLE_OBJC_ARC':'YES','TARGETED_DEVICE_FAMILY':'1,2','CURRENT_PROJECT_VERSION':'4','MARKETING_VERSION':'0.1.3','CODE_SIGN_STYLE':'Automatic','GENERATE_INFOPLIST_FILE':'NO'}
 for name,ext in [('GameSeagullNext',False),('Broadcast',True)]:
     product=obj(name+':product',f'{{isa = PBXFileReference; explicitFileType = {"wrapper.app-extension" if ext else "wrapper.application"}; path = {name}.{"appex" if ext else "app"}; sourceTree = BUILT_PRODUCTS_DIR;}}')
     products.append(product)
@@ -33,11 +35,14 @@ for name,ext in [('GameSeagullNext',False),('Broadcast',True)]:
     builds=[obj(name+':build:'+r,f'{{isa = PBXBuildFile; fileRef = {files[r]};}}') for r in sources]
     src=obj(name+':sources',f'{{isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = {arr(builds)}; runOnlyForDeploymentPostprocessing = 0;}}')
     resfile=obj(name+':privacy',f'{{isa = PBXBuildFile; fileRef = {files[privacy]};}}')
-    res=obj(name+':resources',f'{{isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = {arr([resfile])}; runOnlyForDeploymentPostprocessing = 0;}}')
+    resources=[resfile]
+    if not ext: resources.append(obj(name+':icons',f'{{isa = PBXBuildFile; fileRef = {files[assets]};}}'))
+    res=obj(name+':resources',f'{{isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = {arr(resources)}; runOnlyForDeploymentPostprocessing = 0;}}')
     fw=obj(name+':frameworks','{isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0;}')
     configs=[]
     for config in ['Debug','Release']:
         d=dict(base,PRODUCT_BUNDLE_IDENTIFIER='org.seagull.next'+('.broadcast' if ext else ''),PRODUCT_NAME='$(TARGET_NAME)',INFOPLIST_FILE='ios/'+('Broadcast' if ext else 'App')+'/Info.plist',SWIFT_OPTIMIZATION_LEVEL='-Onone' if config=='Debug' else '-O')
+        if not ext:d.update(ASSETCATALOG_COMPILER_APPICON_NAME='AppIcon')
         if ext:d.update(APPLICATION_EXTENSION_API_ONLY='YES',SKIP_INSTALL='YES',SWIFT_OBJC_BRIDGING_HEADER='ios/Shared/SGBridge.h')
         configs.append(obj(name+':'+config,f'{{isa = XCBuildConfiguration; buildSettings = {settings(d)}; name = {config};}}'))
     cl=obj(name+':configs',f'{{isa = XCConfigurationList; buildConfigurations = {arr(configs)}; defaultConfigurationIsVisible = 0; defaultConfigurationName = Release;}}')
