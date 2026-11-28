@@ -52,11 +52,22 @@ static void trace(const State&s,V p,V direction,double r,int ignore,int rails,in
  }
 }
 Prediction predict(const State&s,V d,int maxRails){Prediction out;int c=cueIndex(s);if(!s.valid||c<0)return out;trace(s,s.balls[c].p,d,s.balls[c].r,c,std::clamp(maxRails,0,6),0,out,true);return out;}
+// A clear line between a ball and a pocket is not sufficient: at shallow
+// angles the ball hits the cushion before it can enter the pocket mouth.
+// Use the same finite-radius rail and pocket events as the trajectory tracer.
+static bool pocketBeforeRail(const Table& table,V start,V pocket,double radius){
+ V d=unit(pocket-start);if(length(d)<.5)return false;
+ bool rx=false,ry=false;
+ double rail=railHit(table,start,d,radius,rx,ry);
+ double mouth=rayCircle(start,d,pocket,table.pocketRadius);
+ return mouth<inf/2&&mouth>=0&&rail>=0&&mouth<=rail+1e-6;
+}
 static bool legal(const Ball&b,const Options&o){if(b.kind==cue)return false;if(b.kind==eight)return o.eightAllowed;return o.group==unknown||b.kind==o.group;}
 std::vector<Shot> optimize(const State&s,const Options&o){
  std::vector<Shot> shots;int ci=cueIndex(s);if(!s.valid||ci<0)return shots;
  auto cb=s.balls[ci];double diagonal=std::hypot(s.table.right-s.table.left,s.table.bottom-s.table.top);
  auto add=[&](int bi,int pi,V first,std::vector<Segment> path,std::string type,int second=-1){
+  if(path.empty()||!pocketBeforeRail(s.table,path.back().a,s.table.pockets[pi],s.balls[second>=0?second:bi].r))return;
   auto b=s.balls[bi];V out=unit(first-b.p),ghost=b.p-out*(cb.r+b.r),in=unit(ghost-cb.p);
   double cut=dot(in,out);if(cut<.22||!s.table.inside(ghost,cb.r)||!clearPath(cb.p,ghost,cb.r,s.balls,ci,bi))return;
   double distance=length(ghost-cb.p);for(auto l:path)distance+=length(l.b-l.a);

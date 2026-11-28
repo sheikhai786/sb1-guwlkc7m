@@ -32,7 +32,8 @@ import ReplayKit
                         }.pickerStyle(.segmented)
                         Text("Current aim follows your cue. White = cue path; cyan = struck ball; orange = cue after contact.").font(.footnote).foregroundStyle(.secondary)
                         Toggle("Rotate preview 180°", isOn: $live.flipPreview)
-                        Toggle("Banks and combinations", isOn: $live.config.advanced)
+                        Text("Suggested mode: green circles mark the ball and pocket. Aim the cue-ball center through the yellow circle. If no clear suggestion exists, use Current aim.").font(.footnote).foregroundStyle(.secondary)
+                        Toggle("Experimental banks and combinations", isOn: $live.config.advanced)
                         Toggle("Bright guidelines", isOn: $live.brightLines)
                         Picker("My group", selection: $live.config.group) { Text("Open / unknown").tag(0); Text("Solids").tag(2); Text("Stripes").tag(3) }
                         Toggle("I may legally target the 8 ball", isOn: $live.config.eightAllowed)

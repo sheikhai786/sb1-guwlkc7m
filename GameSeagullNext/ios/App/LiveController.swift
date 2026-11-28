@@ -10,7 +10,9 @@ final class LiveController: NSObject, ObservableObject, AVPictureInPictureSample
     @Published var running = false
     @Published var config = Configuration()
     @Published var assisted = false
-    @Published var flipPreview = false
+    @Published var flipPreview = UserDefaults.standard.bool(forKey: "flipPreview") {
+        didSet { UserDefaults.standard.set(flipPreview, forKey: "flipPreview") }
+    }
     @Published var brightLines = true
     @Published var frame: Frame?
     @Published var receivedFrames = 0
@@ -139,6 +141,7 @@ final class LiveController: NSObject, ObservableObject, AVPictureInPictureSample
                 text("Aim guidance appears on your actual table image", y: 190, size: 18, color: .lightGray)
                 return
             }
+            let suggestion = displaySuggestion(frame, advanced: config.advanced)
             // Photo and trajectories share the exact same transform. Landscape
             // stays as captured; portrait is rotated only to fit this compact PiP.
             let transform = PreviewTransform(rect: rect, flip: flipPreview)
@@ -153,7 +156,7 @@ final class LiveController: NSObject, ObservableObject, AVPictureInPictureSample
                                   width: rect[2]*transform.scale, height: rect[3]*transform.scale))
             c.restoreGState()
             if guide {
-                let lines = assisted ? (frame.shots?.first?.lines ?? []) : (frame.prediction ?? [])
+                let lines = assisted ? (suggestion?.lines ?? []) : (frame.prediction ?? [])
                 var counts: [Int:Int] = [:]
                 for line in lines where line.a.count == 2 && line.b.count == 2 {
                     let count = counts[line.role, default: 0]
@@ -180,6 +183,24 @@ final class LiveController: NSObject, ObservableObject, AVPictureInPictureSample
                     c.addLine(to: CGPoint(x: b.x-8*cos(angle+0.45), y: b.y-8*sin(angle+0.45)))
                     c.closePath(); c.fillPath()
                 }
+                if assisted, let shot = suggestion {
+                    // Make the three different points explicit: object, pocket,
+                    // and where the CUE BALL CENTER must arrive (ghost circle).
+                    if let index=shot.ball, let balls=frame.balls, balls.indices.contains(index), balls[index].p.count==2 {
+                        let b=balls[index], q=point(b.p), r=max(8,b.r*transform.scale+4)
+                        UIColor.systemGreen.setStroke();c.setLineWidth(2.5)
+                        c.strokeEllipse(in:CGRect(x:q.x-r,y:q.y-r,width:2*r,height:2*r))
+                    }
+                    if let index=shot.pocket, let pockets=frame.pockets, pockets.indices.contains(index), pockets[index].count==2 {
+                        let q=point(pockets[index]);UIColor.systemGreen.setStroke();c.setLineWidth(3)
+                        c.strokeEllipse(in:CGRect(x:q.x-11,y:q.y-11,width:22,height:22))
+                    }
+                    if let ghost=shot.lines.first?.b, ghost.count==2 {
+                        let q=point(ghost), radius=(frame.balls?.first(where:{$0.kind==1})?.r ?? 5)*transform.scale
+                        UIColor.systemYellow.setStroke();c.setLineWidth(2.5)
+                        c.strokeEllipse(in:CGRect(x:q.x-radius,y:q.y-radius,width:radius*2,height:radius*2))
+                    }
+                }
                 if !assisted, let index = frame.firstBall, let balls = frame.balls, balls.indices.contains(index), balls[index].p.count == 2 {
                     let ball = balls[index], q = point(ball.p), r = max(7,ball.r*transform.scale+3)
                     UIColor.cyan.setStroke(); c.setLineWidth(2)
@@ -188,7 +209,13 @@ final class LiveController: NSObject, ObservableObject, AVPictureInPictureSample
             }
             let message: String
             if !guide { message = "Tracking paused · predictions hidden" }
-            else if assisted { message = "Suggested shot · switch to Current aim to follow your cue" }
+            else if assisted {
+                if let shot=suggestion {
+                    if let angle=alignmentDegrees(frame:frame,shot:shot) {
+                        message = abs(angle)<0.35 ? "Aim close · estimated, not a guaranteed pot" : String(format:"Adjust cue %.1f° %@ · aim through yellow circle",abs(angle),angle>0 ? "clockwise" : "counterclockwise")
+                    } else { message = "Aim cue through yellow circle · green marks target" }
+                } else { message = "No clear suggestion · switch to Current aim" }
+            }
             else if frame.prediction?.isEmpty ?? true { message = "Aim line not detected · move the cue slowly" }
             else { message = "White: cue   Cyan: hit ball   Orange: cue after hit" }
             text(message, y: 302, size: 18, color: guide ? .white : .systemOrange)

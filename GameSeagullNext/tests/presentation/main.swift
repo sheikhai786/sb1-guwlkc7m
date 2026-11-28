@@ -40,3 +40,17 @@ let portrait = PreviewTransform(rect: [50,100,200,400], flip: false)
 check(portrait.point([150,100])[0] > portrait.point([150,500])[0], "portrait photo and geometry share clockwise mapping")
 check(abs(portrait.point([150,300])[0]-320)<0.001 && abs(portrait.point([150,300])[1]-164)<0.001, "crop center maps to photo center")
 print("TOTAL: \(count) presentation and mapping checks passed")
+func recommendationFrame(score: Double = 80, scratch: Bool = false, type: String = "direct") -> Frame {
+    let json = """
+    {"valid":true,"reason":"fixture","prediction":[{"a":[0,0],"b":[10,0],"role":0}],"shots":[{"type":"\(type)","score":\(score),"effort":1,"scratch":\(scratch),"ball":1,"pocket":0,"lines":[{"a":[0,0],"b":[10,-10],"role":3}]}]}
+    """
+    return try! JSONDecoder().decode(Frame.self,from:Data(json.utf8))
+}
+let suggested = recommendationFrame()
+check(displaySuggestion(suggested,advanced:false) != nil,"clear direct suggestion can display")
+check(displaySuggestion(recommendationFrame(score:12),advanced:false) == nil,"low ranked candidate cannot be presented as useful advice")
+check(displaySuggestion(recommendationFrame(scratch:true),advanced:true) == nil,"scratch-prone candidate suppressed")
+check(displaySuggestion(recommendationFrame(type:"bank"),advanced:false) == nil,"experimental banks off by default")
+check(displaySuggestion(recommendationFrame(type:"bank"),advanced:true) != nil,"banks require explicit advanced setting")
+check(abs(alignmentDegrees(frame:suggested,shot:suggested.shots![0])! + 45) < 0.001,"alignment compares actual cue direction with proposed direction")
+print("TOTAL: \(count) presentation, mapping and suggestion checks passed")

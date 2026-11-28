@@ -37,6 +37,29 @@ int main(){
  s.balls[1].p={50,150};auto shots=optimize(s);check(!shots.empty(),"rank direct and bank candidates");
  bool bank=false;for(auto sh:shots)bank|=sh.type=="bank";check(bank,"bank solution generated");
  bool ordered=true;for(size_t i=1;i<shots.size();++i)ordered&=shots[i-1].score>=shots[i].score;check(ordered,"shot ranking descending");
+ // Reproduction of the reported green-ball-to-corner recommendation.
+ State reported;reported.valid=true;
+ reported.table={136,56,500,244,{{136.346,56.889},{499.14,56.942},{136.569,243.17},{497,243.5},{317.965,54.082},{317.923,245.622}},8.6625};
+ reported.balls={{{178.5,163.5},5.25,cue,1},{{285,95},5.25,stripe,1}};
+ auto verified=optimize(reported);bool badCorner=false;
+ for(const auto& shot:verified){badCorner|=shot.type=="direct"&&shot.pocket==1;}
+ check(!badCorner,"reported shallow corner shot rejected: cushion occurs before pocket");
+ State centered=reported;centered.balls[1].p={317.965,95};centered.balls[0].p={317.965,180};
+ bool sidePocket=false;for(const auto& shot:optimize(centered))sidePocket|=shot.type=="direct"&&shot.pocket==4;
+ check(sidePocket,"straight middle-pocket entry remains available");
+ // Every recommendation's final object-ball leg must reach the intended mouth
+ // before intersecting the ball-radius-inset cushion boundary.
+ bool everyFinalLeg=true;
+ for(const auto& shot:verified){
+  auto leg=shot.lines.back();auto d=unit(leg.b-leg.a);double rail=1e30,r=5.25;
+  if(d.x>1e-8)rail=std::min(rail,(reported.table.right-r-leg.a.x)/d.x);
+  if(d.x< -1e-8)rail=std::min(rail,(reported.table.left+r-leg.a.x)/d.x);
+  if(d.y>1e-8)rail=std::min(rail,(reported.table.bottom-r-leg.a.y)/d.y);
+  if(d.y< -1e-8)rail=std::min(rail,(reported.table.top+r-leg.a.y)/d.y);
+  // A bank's last leg starts on the rebound rail and points inwards.
+  everyFinalLeg&=rayCircle(leg.a,d,leg.b,reported.table.pocketRadius)<=rail+1e-6;
+ }
+ check(everyFinalLeg,"recommended final paths cannot pass through a cushion");
  Options o;o.group=stripe;check(optimize(s,o).empty(),"group filter excludes solids");
  s.balls[1].kind=eight;check(optimize(s).empty(),"eight ball withheld by default");
  o.group=unknown;o.eightAllowed=true;check(!optimize(s,o).empty(),"eight ball explicit eligibility");

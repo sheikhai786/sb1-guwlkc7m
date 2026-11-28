@@ -1,7 +1,22 @@
 import Foundation
 struct BallView: Decodable { let p: [Double]; let r: Double; let kind: Int }
 struct LineView: Decodable { let a: [Double]; let b: [Double]; let role: Int }
-struct ShotView: Decodable { let type: String; let score: Double; let effort: Double; let scratch: Bool; let lines: [LineView] }
+struct ShotView: Decodable {
+    let type: String; let score: Double; let effort: Double; let scratch: Bool; let lines: [LineView]
+    let ball: Int?; let pocket: Int?
+}
+// A suggestion is an uncalibrated candidate, never a guaranteed pocket. Suppress
+// low-ranked or scratch-prone candidates instead of always displaying something.
+func displaySuggestion(_ frame: Frame, advanced: Bool) -> ShotView? {
+    frame.shots?.first { !$0.scratch && $0.score >= 40 && (advanced || $0.type == "direct") }
+}
+func alignmentDegrees(frame: Frame, shot: ShotView) -> Double? {
+    guard let actual=frame.prediction?.first, let proposed=shot.lines.first,
+          actual.a.count==2, actual.b.count==2, proposed.a.count==2, proposed.b.count==2 else { return nil }
+    let a=atan2(actual.b[1]-actual.a[1],actual.b[0]-actual.a[0])
+    let b=atan2(proposed.b[1]-proposed.a[1],proposed.b[0]-proposed.a[0])
+    return atan2(sin(b-a),cos(b-a))*180/Double.pi
+}
 struct Frame: Decodable {
     let valid: Bool
     let reason: String

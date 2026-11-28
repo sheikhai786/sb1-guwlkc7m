@@ -55,7 +55,7 @@ final class FramedConnection {
 }
 struct Configuration: Codable {
     var enabled = true
-    var advanced = true
+    var advanced = false
     var group = 0
     var eightAllowed = false
     var fps = 8
