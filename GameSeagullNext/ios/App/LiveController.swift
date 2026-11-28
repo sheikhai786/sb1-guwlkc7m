@@ -20,6 +20,7 @@ final class LiveController: NSObject, ObservableObject, AVPictureInPictureSample
     private var observation: NSKeyValueObservation?
     private var paused = false
     private var lastSettings = 0.0
+    private var presentation = LivePresentation()
 
     override init() {
         super.init()
@@ -64,6 +65,7 @@ final class LiveController: NSObject, ObservableObject, AVPictureInPictureSample
                     }
                     self.receivedFrames += 1
                     self.frame = incoming
+                    self.presentation.ingest(incoming)
                     self.status = incoming.reason
                 }
                 peer.onClose = { [weak self] in self?.peer = nil; self?.frame = nil; self?.status = "Capture disconnected" }
@@ -83,7 +85,7 @@ final class LiveController: NSObject, ObservableObject, AVPictureInPictureSample
         timer?.invalidate(); timer = nil
         peer?.cancel(); peer = nil; listener?.cancel(); listener = nil
         pip?.stopPictureInPicture(); layer.flushAndRemoveImage()
-        frame = nil; running = false
+        frame = nil; running = false; presentation = LivePresentation()
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
         status = "Receiver stopped. Stop screen broadcast in Control Center too."
     }
@@ -100,15 +102,14 @@ final class LiveController: NSObject, ObservableObject, AVPictureInPictureSample
         guard !paused else { return }
         if layer.status == .failed { layer.flush() }
         guard layer.isReadyForMoreMediaData else { return }
-        let stale = now-(frame?.capturedAt ?? 0) > 0.75
-        let image = draw(frame: stale ? nil : frame)
+        let image = draw(now: now)
         var pixel: CVPixelBuffer?
         let attrs: [CFString: Any] = [kCVPixelBufferCGImageCompatibilityKey: true, kCVPixelBufferCGBitmapContextCompatibilityKey: true, kCVPixelBufferIOSurfacePropertiesKey: [:]]
-        guard CVPixelBufferCreate(kCFAllocatorDefault, 360, 640, kCVPixelFormatType_32BGRA, attrs as CFDictionary, &pixel) == kCVReturnSuccess, let pixel = pixel else { return }
+        guard CVPixelBufferCreate(kCFAllocatorDefault, 640, 360, kCVPixelFormatType_32BGRA, attrs as CFDictionary, &pixel) == kCVReturnSuccess, let pixel = pixel else { return }
         CVPixelBufferLockBaseAddress(pixel, [])
-        if let context = CGContext(data: CVPixelBufferGetBaseAddress(pixel), width: 360, height: 640, bitsPerComponent: 8, bytesPerRow: CVPixelBufferGetBytesPerRow(pixel), space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue), let cg = image.cgImage {
+        if let context = CGContext(data: CVPixelBufferGetBaseAddress(pixel), width: 640, height: 360, bitsPerComponent: 8, bytesPerRow: CVPixelBufferGetBytesPerRow(pixel), space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue), let cg = image.cgImage {
             // Copy the CGImage directly; the previous extra Y flip inverted the video.
-            context.draw(cg, in: CGRect(x: 0, y: 0, width: 360, height: 640))
+            context.draw(cg, in: CGRect(x: 0, y: 0, width: 640, height: 360))
         }
         CVPixelBufferUnlockBaseAddress(pixel, [])
         var format: CMVideoFormatDescription?
@@ -117,45 +118,73 @@ final class LiveController: NSObject, ObservableObject, AVPictureInPictureSample
         var sample: CMSampleBuffer?
         if CMSampleBufferCreateReadyWithImageBuffer(allocator: kCFAllocatorDefault, imageBuffer: pixel, formatDescription: format, sampleTiming: &timing, sampleBufferOut: &sample) == noErr, let sample = sample { layer.enqueue(sample) }
     }
-    private func draw(frame: Frame?) -> UIImage {
+    private func draw(now: Double) -> UIImage {
         let format = UIGraphicsImageRendererFormat(); format.scale = 1
-        return UIGraphicsImageRenderer(size: CGSize(width: 360, height: 640), format: format).image { renderer in
+        return UIGraphicsImageRenderer(size: CGSize(width: 640, height: 360), format: format).image { renderer in
             let c = renderer.cgContext
-            UIColor(red: 0.06, green: 0.07, blue: 0.12, alpha: 1).setFill(); c.fill(CGRect(x: 0, y: 0, width: 360, height: 640))
-            func text(_ value: String, _ y: CGFloat, _ size: CGFloat = 15, _ color: UIColor = .white) {
-                (value as NSString).draw(in: CGRect(x: 16, y: y, width: 328, height: 45), withAttributes: [.font: UIFont.systemFont(ofSize: size, weight: .medium), .foregroundColor: color])
+            UIColor(red: 0.06, green: 0.07, blue: 0.12, alpha: 1).setFill()
+            c.fill(CGRect(x: 0, y: 0, width: 640, height: 360))
+            func text(_ value: String, _ rect: CGRect, _ size: CGFloat = 18, _ color: UIColor = .white) {
+                (value as NSString).draw(in: rect, withAttributes: [.font: UIFont.systemFont(ofSize: size, weight: .semibold), .foregroundColor: color])
             }
-            text("SEAGULL NEXT · LIVE PROTOTYPE", 16, 17)
-            guard let frame = frame, frame.valid, let t = frame.table, t.count == 4, t[2]>t[0], t[3]>t[1] else {
-                text(frame?.reason ?? "No fresh capture — guidance hidden", 90, 20)
-                text("Open GamePigeon after starting broadcast. Keep this window off the table.", 160)
-                return
+            let current = presentation.map(at: now)
+            let guide = config.enabled && presentation.canGuide(at: now)
+            // Keep exactly the same canvas and status strip for every state.
+            text("SEAGULL · " + (guide ? "LIVE" : "PAUSED"), CGRect(x: 18, y: 8, width: 240, height: 28))
+            text("TOP OF PHONE →", CGRect(x: 400, y: 8, width: 225, height: 28), 16, .lightGray)
+            let t = current?.table ?? [0, 0, 200, 400]
+            let vertical = t[3]-t[1] > t[2]-t[0]
+            let width = vertical ? t[3]-t[1] : t[2]-t[0]
+            let height = vertical ? t[2]-t[0] : t[3]-t[1]
+            let scale = min(560 / width, 260 / height)
+            let ox = (640-width*scale)/2, oy = 42.0+(260-height*scale)/2
+            func point(_ p: [Double]) -> CGPoint {
+                // Clockwise rotation fits a portrait pool table above the real table.
+                let x = vertical ? t[3]-p[1] : p[0]-t[0]
+                let y = vertical ? p[0]-t[0] : p[1]-t[1]
+                return CGPoint(x: ox+x*scale, y: oy+y*scale)
             }
-            let scale = min(320/(t[2]-t[0]), 470/(t[3]-t[1]))
-            let ox = (360-(t[2]-t[0])*scale)/2, oy = 74.0
-            func point(_ p: [Double]) -> CGPoint { CGPoint(x: ox+(p[0]-t[0])*scale, y: oy+(p[1]-t[1])*scale) }
-            UIColor(red: 0.14, green: 0.10, blue: 0.24, alpha: 1).setFill()
-            c.fill(CGRect(x: ox, y: oy, width: (t[2]-t[0])*scale, height: (t[3]-t[1])*scale))
-            for p in frame.pockets ?? [] where p.count == 2 { let q = point(p); UIColor.black.setFill();c.fillEllipse(in: CGRect(x:q.x-8,y:q.y-8,width:16,height:16)) }
-            for b in frame.balls ?? [] where b.p.count == 2 {
-                let q = point(b.p), r = max(3,b.r*scale)
-                let color: UIColor = b.kind == 1 ? .white : b.kind == 4 ? .black : b.kind == 3 ? .systemOrange : .systemBlue
-                color.setFill(); c.fillEllipse(in: CGRect(x:q.x-r,y:q.y-r,width:2*r,height:2*r))
-                UIColor.white.setStroke();c.setLineWidth(1);c.strokeEllipse(in: CGRect(x:q.x-r,y:q.y-r,width:2*r,height:2*r))
+            // Deliberately not green: capture must never detect its own miniature table.
+            UIColor(red: 0.10, green: 0.16, blue: 0.24, alpha: 1).setFill()
+            c.fill(CGRect(x: ox, y: oy, width: width*scale, height: height*scale))
+            let anchors = [[t[0],t[1]],[t[2],t[1]],[t[0],t[3]],[t[2],t[3]]]
+                + (vertical ? [[t[0],(t[1]+t[3])/2],[t[2],(t[1]+t[3])/2]] : [[(t[0]+t[2])/2,t[1]],[(t[0]+t[2])/2,t[3]]])
+            for p in current?.pockets ?? anchors where p.count == 2 {
+                let q = point(p); UIColor.black.setFill()
+                c.fillEllipse(in: CGRect(x: q.x-7, y: q.y-7, width: 14, height: 14))
             }
-            var lines = frame.prediction ?? []
-            if assisted, let shot = frame.shots?.first { lines += shot.lines }
-            for line in lines where line.a.count == 2 && line.b.count == 2 {
-                let colors: [UIColor] = [.white,.cyan,.systemOrange,.systemGreen]
-                colors[max(0,min(3,line.role))].withAlphaComponent(brightLines ? 1 : 0.65).setStroke()
-                c.setLineWidth(brightLines ? 2.5 : 1.5); c.setLineDash(phase: 0, lengths: line.role == 3 ? [6,4] : [])
-                c.move(to: point(line.a));c.addLine(to:point(line.b));c.strokePath()
+            c.saveGState(); c.setAlpha(guide ? 1 : 0.35)
+            for ball in current?.balls ?? [] where ball.p.count == 2 {
+                let q = point(ball.p), r = max(3, ball.r*scale)
+                let color: UIColor = ball.kind == 1 ? .white : ball.kind == 4 ? .black : ball.kind == 3 ? .systemOrange : .systemBlue
+                color.setFill(); c.fillEllipse(in: CGRect(x: q.x-r, y: q.y-r, width: 2*r, height: 2*r))
+                UIColor.white.setStroke(); c.setLineWidth(1)
+                c.strokeEllipse(in: CGRect(x: q.x-r, y: q.y-r, width: 2*r, height: 2*r))
+            }
+            c.restoreGState()
+            if guide, let current = current {
+                // Show one mode at a time; overlaying two different shots was confusing.
+                let lines = assisted ? (current.shots?.first?.lines ?? []) : (current.prediction ?? [])
+                for line in lines where line.a.count == 2 && line.b.count == 2 {
+                    let colors: [UIColor] = [.white, .cyan, .systemOrange, .systemGreen]
+                    colors[max(0,min(3,line.role))].withAlphaComponent(brightLines ? 1 : 0.65).setStroke()
+                    c.setLineWidth(brightLines ? 2.5 : 1.5)
+                    c.setLineDash(phase: 0, lengths: line.role == 3 ? [6,4] : [])
+                    c.move(to: point(line.a)); c.addLine(to: point(line.b)); c.strokePath()
+                }
             }
             c.setLineDash(phase: 0, lengths: [])
-            let shot = assisted ? frame.shots?.first : nil
-            text(shot.map { "\($0.type.capitalized) · heuristic rank \(Int($0.score))/100" } ?? "Observed aim only", 554)
-            text(frame.scratch == true || shot?.scratch == true ? "SCRATCH RISK · approximate" : "White: cue  Cyan: object  Green: suggested", 580, 13, .systemOrange)
-            text("Uncalibrated · no game power percentage", 608, 12, .lightGray)
+            let message: String
+            if !config.enabled { message = "Assistance off" }
+            else if guide {
+                if assisted { message = current?.shots?.first.map { "Suggested \($0.type) · approximate" } ?? "No clear suggested shot" }
+                else { message = (current?.prediction?.isEmpty ?? true) ? "Cue direction not detected" : "Your aim · approximate trajectories" }
+            } else if presentation.latest?.reason.contains("obstructed") == true {
+                message = "Move this window ABOVE the table"
+            } else if now-(presentation.latest?.capturedAt ?? 0) > 0.75 {
+                message = "Waiting for capture · advice hidden"
+            } else { message = "Tracking uncertain · advice hidden" }
+            text(message, CGRect(x: 18, y: 315, width: 604, height: 30), 20, guide ? .white : .systemOrange)
         }
     }
     func pictureInPictureController(_ pictureInPictureController: AVPictureInPictureController, setPlaying playing: Bool) { paused = !playing }

@@ -15,3 +15,54 @@ struct Frame: Decodable {
     let aimConfidence: Double?
     let scratch: Bool?
 }
+
+// UI state is independent of frame arrival. Retain a dim, explicitly paused map
+// briefly across dropouts, never its advice. Require three consistent frames to
+// resume advice, so one lucky partial detection cannot flash recommendations.
+struct LivePresentation {
+    private(set) var latest: Frame?
+    private(set) var lastGood: Frame?
+    private var candidate: Frame?
+    private(set) var stableCount = 0
+
+    mutating func ingest(_ incoming: Frame) {
+        latest = incoming
+        guard incoming.valid, let table = incoming.table, table.count == 4,
+              table[2] > table[0], table[3] > table[1] else {
+            stableCount = 0; candidate = nil; return
+        }
+        var consistent = false
+        if let old = candidate, let a = old.balls, let b = incoming.balls,
+           let oldTable = old.table, oldTable.count == 4, a.count == b.count,
+           zip(table, oldTable).allSatisfy({ abs($0.0 - $0.1) < 2.5 }) {
+            var remaining = b
+            consistent = true
+            for ball in a {
+                guard ball.p.count == 2, let index = remaining.indices.min(by: {
+                    distance(ball, remaining[$0]) < distance(ball, remaining[$1])
+                }), distance(ball, remaining[index]) < max(1.5, ball.r * 0.5),
+                ball.kind == remaining[index].kind else { consistent = false; break }
+                remaining.remove(at: index)
+            }
+        }
+        stableCount = consistent ? stableCount + 1 : 1
+        candidate = incoming
+        // Do not replace the retained map with an unconfirmed one-frame detection.
+        if stableCount >= 3 { lastGood = incoming }
+    }
+    private func distance(_ a: BallView, _ b: BallView) -> Double {
+        guard a.p.count == 2, b.p.count == 2 else { return .infinity }
+        return hypot(a.p[0]-b.p[0], a.p[1]-b.p[1])
+    }
+    func canGuide(at now: Double) -> Bool {
+        guard let current = latest, current.valid, stableCount >= 3,
+              current.reason != "Waiting for balls to settle",
+              let time = current.capturedAt else { return false }
+        return now >= time && now-time <= 0.75
+    }
+    func map(at now: Double) -> Frame? {
+        guard let good = lastGood, let time = good.capturedAt,
+              now >= time, now-time <= 2 else { return nil }
+        return good
+    }
+}

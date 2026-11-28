@@ -1,9 +1,12 @@
-Experimental personal-device test build. No purchase or jailbreak required for compilation.
+Version 0.1.2 (build 3): compact viewer and obstruction handling.
 
-Download **GameSeagullNext-UNSIGNED.ipa**. This file must be signed with your Apple Account using a supported installer before iOS can run it. Downloading it in Safari alone does not install it. Preserve the ReplayKit broadcast extension when signing.
+- Changes PiP from a tall portrait panel to a 16:9 landscape panel. The table map is rotated clockwise; the top of the phone maps to the right. Keep the window above the real table; pinch smaller if needed.
+- Uses one persistent table canvas with a small status strip. Uncertain or missing capture hides advice immediately. A dim map can remain for at most two seconds and is labeled PAUSED, then clears. Advice resumes only after three consistent valid detections.
+- Rejects large dark obstructions inside the table instead of letting the PiP background impersonate pockets. Uses a non-green miniature so the detector cannot treat its own rendering as felt.
+- Shows either a suggested shot or observed-aim trajectories, not both at once.
+- Corrects the black-ball classification case with a large white number spot.
+- Adds obstruction regression tests and Swift presentation sequence tests, run before iOS packaging.
 
-The package includes the app and its capture extension, both arm64. The accompanying manifest records the SHA-256 and package checks. Detection and physics tests run before compilation.
+Verification: host C++ tests, supplied screenshot analysis, and CI tests/build are separate from live device verification. The new presentation and continuous gameplay performance still require a device check. Classification remains approximate (a green stripe in a supplied image is still classified as solid). No ball numbers or calibrated power. This is not an aimbot and cannot move the cue or take shots.
 
-The intended live interface is a floating miniature pool table in Picture in Picture, not transparent lines drawn over the actual GamePigeon table. Live capture, background processing, signing and operation on iPhone 12 Pro / iOS 26.4.2 remain unverified until a physical-device test.
-
-See `GameSeagullNext/docs/INSTALLATION.md` in the repository for the current setup and first-run instructions. No Apple credentials or signing certificates are bundled or requested in chat.
+Download GameSeagullNext-UNSIGNED.ipa and install through the existing AltStore setup, retaining the broadcast extension. Use the same account to update the existing app. Stop the old broadcast and PiP first, then start the receiver, broadcast, and compact floating view. No need to reinstall AltStore or change Developer Mode.

@@ -58,6 +58,16 @@ int main(){
  int cueCount=0;for(auto b:v.balls)cueCount+=b.kind==cue;check(cueCount==1,"unique white cue classified");
  std::ofstream("artifacts/synthetic-state.json")<<json(v);
  std::ofstream ppm("artifacts/synthetic-frame.ppm",std::ios::binary);ppm<<"P6\n"<<f.w<<' '<<f.h<<"\n255\n";for(int y=0;y<f.h;++y)for(int x=0;x<f.w;++x){auto i=y*f.stride+x*4;char rgb[3]={(char)f.p[i+2],(char)f.p[i+1],(char)f.p[i]};ppm.write(rgb,3);}ppm.close();
+ // Simulate the dark status/diagram PiP hiding a corner and interior balls.
+ Fixture covered=f;covered.rect(20,35,150,230,16,18,31);
+ auto blocked=covered.detect();check(!blocked.valid&&blocked.reason.find("obstructed")!=std::string::npos,"large PiP obstruction rejected before pocket inference");
+ Fixture corner=f;corner.rect(235,30,300,115,16,18,31);
+ check(!corner.detect().valid,"small corner PiP cannot impersonate a pocket");
+ Fixture outside=f;outside.rect(40,0,200,30,16,18,31);
+ check(outside.detect().valid,"compact PiP outside table preserves detection");
+ Fixture blackBall=f;blackBall.circle({200,350},7,12,12,12);blackBall.circle({200,348},4,245,245,245);
+ auto blackState=blackBall.detect();bool eightFound=false;for(auto b:blackState.balls)eightFound|=b.kind==eight;
+ check(eightFound,"black ball with large white number spot stays ineligible by default");
  f.circle({210,250},7,245,245,245);check(!f.detect().valid,"ambiguous cue fails closed");
  Fixture blank;check(!blank.detect().valid,"empty table fails closed");
  std::vector<uint8_t> black(320*600*4);check(!detectBGRA(black.data(),320,600,1280).valid,"black frame rejected");

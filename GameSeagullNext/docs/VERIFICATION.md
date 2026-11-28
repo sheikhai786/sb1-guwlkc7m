@@ -52,3 +52,11 @@ Failure of steps 2–4 means the central proposed phone-only live presentation r
 ## First cloud compile
 
 [Run 44252042969](https://github.com/sheikhai786/sb1-guwlkc7m/actions/runs/44252042969) passed both jobs. SDK: iOS 18.5; compiler: Xcode 16.4 (16F6); deployment target: iOS 16.0. This is not an iOS 26.4.2 device test. The Swift 5 build reports a forward-compatibility warning about CMSampleBuffer crossing a dispatch queue; Swift 6 strict-concurrency migration is not claimed. The sample is retained by the closure and analysis is bounded by a semaphore.
+
+## 0.1.2 obstruction and presentation regression
+
+The user's device screenshots show capture messages arriving (739), upright PiP, and intermittent table rendering. They do not establish correct or stable aim predictions. Source inspection and host replay reproduced a false-positive pocket from the PiP's dark background. The detector now rejects six supplied obstructed screenshots and emits no advice for them. Those private images are not committed.
+
+A local development-only composite of two screenshots, removing their complementary occluders, yields seven balls and six pockets, including recognition of the black ball. This is a constructed tuning fixture, not a captured frame, held-out evaluation, or live device test. Green stripe classification remains incorrect in that fixture. Geometry accuracy does not imply reliable shot eligibility or game-specific physics.
+
+The build runs C++ obstruction/physics tests and pure Swift presentation sequence tests (stable acquisition, alternating validity, stale stream, movement, and expiry). The app's visual layout, PiP sizing, and background continuity need physical-device testing after installation. No simulator or device success is claimed from a compiler pass.

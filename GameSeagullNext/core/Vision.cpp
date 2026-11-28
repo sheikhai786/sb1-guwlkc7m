@@ -26,6 +26,20 @@ State detectBGRA(const uint8_t*p,int w,int h,int stride){
  double tw=table->r-table->l+1,th=table->b-table->t+1,aspect=std::max(tw,th)/std::min(tw,th);
  if(table->ids.size()<w*h*.12||aspect<1.5||aspect>2.35||table->ids.size()/(tw*th)<.70)return s;
  s.table={double(table->l),double(table->t),double(table->r),double(table->b),{},0};
+ // A PiP/status panel can cover balls AND resemble black pocket mouths. Reject
+ // large dark regions inside the playing surface before any pocket inference.
+ // Small balls and rail shadows are below the area and width/height thresholds.
+ std::vector<uint8_t> obstruction(w*h);
+ double nominalRadius=std::min(tw,th)/36.;
+ int inset=int(nominalRadius*2);
+ for(int y=table->t+inset;y<table->b-inset;++y)for(int x=table->l+inset;x<table->r-inset;++x){
+  auto c=im.at(x,y);obstruction[y*w+x]=std::max({c.r,c.g,c.b})<80&&!felt(c);
+ }
+ for(const auto& region:components(obstruction,w,h)){
+  if(region.ids.size()>tw*th*.006&&region.r-region.l>nominalRadius*4&&region.b-region.t>nominalRadius*4){
+   s.reason="Table obstructed - move floating window above the table";return s;
+  }
+ }
  RGB base{};for(int id:table->ids){auto c=im.at(id%w,id/w);base.r+=c.r;base.g+=c.g;base.b+=c.b;}
  int n=(int)table->ids.size();base.r/=n;base.g/=n;base.b/=n;
  std::fill(mask.begin(),mask.end(),0);
@@ -73,10 +87,10 @@ State detectBGRA(const uint8_t*p,int w,int h,int stride){
  std::vector<double> radii;for(auto b:s.balls)radii.push_back(b.r);std::sort(radii.begin(),radii.end());double r=radii[radii.size()/2];
  for(auto&b:s.balls)b.r=r;
  // Classify from disk AND peripheral white area, reducing confusion with the white number spot.
- for(auto&b:s.balls){int white=0,dark=0,total=0,outerWhite=0,outer=0;
-  for(int y=int(b.p.y-b.r);y<=b.p.y+b.r;++y)for(int x=int(b.p.x-b.r);x<=b.p.x+b.r;++x){double dist=length(V{double(x),double(y)}-b.p);if(dist>b.r*.85)continue;auto c=im.at(x,y);int hi=std::max({c.r,c.g,c.b}),lo=std::min({c.r,c.g,c.b});bool isWhite=lo>175&&hi-lo<48;white+=isWhite;dark+=hi<65;++total;if(dist>b.r*.55){outerWhite+=isWhite;++outer;}}
+ for(auto&b:s.balls){int white=0,dark=0,total=0,outerWhite=0,outer=0,colored=0;
+  for(int y=int(b.p.y-b.r);y<=b.p.y+b.r;++y)for(int x=int(b.p.x-b.r);x<=b.p.x+b.r;++x){double dist=length(V{double(x),double(y)}-b.p);if(dist>b.r*.85)continue;auto c=im.at(x,y);int hi=std::max({c.r,c.g,c.b}),lo=std::min({c.r,c.g,c.b});bool isWhite=lo>175&&hi-lo<48;white+=isWhite;dark+=hi<65;colored+=hi-lo>55;++total;if(dist>b.r*.55){outerWhite+=isWhite;++outer;}}
   double wf=double(white)/std::max(1,total),df=double(dark)/std::max(1,total),ow=double(outerWhite)/std::max(1,outer);
-  b.kind=wf>.82?cue:df>.68?eight:ow>.28?stripe:solid;
+  b.kind=wf>.82?cue:(df>.48&&double(colored)/std::max(1,total)<.12)?eight:ow>.28?stripe:solid;
  }
  if(s.balls.empty()||s.balls.size()>16){s.reason="Ball segmentation uncertain";return s;}
  

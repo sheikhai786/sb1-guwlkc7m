@@ -1,0 +1,46 @@
+[
+  {
+    "fixture": "IMG_8725.jpeg",
+    "valid": false,
+    "reason": "Table obstructed - move floating window above the table",
+    "adviceCount": 0
+  },
+  {
+    "fixture": "IMG_8726.jpeg",
+    "valid": false,
+    "reason": "Table obstructed - move floating window above the table",
+    "adviceCount": 0
+  },
+  {
+    "fixture": "IMG_8727.jpeg",
+    "valid": false,
+    "reason": "Table obstructed - move floating window above the table",
+    "adviceCount": 0
+  },
+  {
+    "fixture": "IMG_8728.jpeg",
+    "valid": false,
+    "reason": "Table obstructed - move floating window above the table",
+    "adviceCount": 0
+  },
+  {
+    "fixture": "IMG_8729.jpeg",
+    "valid": false,
+    "reason": "Table obstructed - move floating window above the table",
+    "adviceCount": 0
+  },
+  {
+    "fixture": "IMG_8730.jpeg",
+    "valid": false,
+    "reason": "Table obstructed - move floating window above the table",
+    "adviceCount": 0
+  },
+  {
+    "fixture": "development-only composite from two supplied screenshots; not a captured live frame",
+    "valid": true,
+    "balls": 7,
+    "pockets": 6,
+    "eightBalls": 1,
+    "classificationLimitation": "Green stripe still classified as solid; no claim of reliable group classification."
+  }
+]

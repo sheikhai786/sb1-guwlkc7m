@@ -9,8 +9,8 @@ import ReplayKit
                 ScrollView {
                     VStack(alignment: .leading, spacing: 18) {
                         Text("Live table assistant").font(.largeTitle.bold())
-                        Text("Experimental floating view. It does not draw on GamePigeon itself.").foregroundStyle(.secondary)
-                        LivePreview(controller: live).frame(height: 300).background(.black).clipShape(RoundedRectangle(cornerRadius: 16))
+                        Text("Experimental shot guidance. Keep the small floating window above the table so it cannot hide balls or pockets.").foregroundStyle(.secondary)
+                        LivePreview(controller: live).frame(height: 185).background(.black).clipShape(RoundedRectangle(cornerRadius: 16))
                         Text(live.status).font(.callout).accessibilityLabel("Status: \(live.status)")
                         Button(live.running ? "Stop receiver" : "1. Start receiver") { live.running ? live.stop() : live.start() }.buttonStyle(.borderedProminent)
                         VStack(alignment: .leading, spacing: 10) {
@@ -26,7 +26,7 @@ import ReplayKit
                         Text("Screen broadcasting can capture anything visible, including messages. Processing stays on this iPhone; audio is discarded. Stop broadcasting in Control Center when finished.").font(.footnote).foregroundStyle(.secondary)
                         Divider()
                         Toggle("Enable assistance", isOn: $live.config.enabled)
-                        Toggle("Recommended shot", isOn: $live.assisted)
+                        Toggle("Show suggested shot instead of my aim", isOn: $live.assisted)
                         Toggle("Banks and combinations", isOn: $live.config.advanced)
                         Toggle("Bright guidelines", isOn: $live.brightLines)
                         Picker("My group", selection: $live.config.group) { Text("Open / unknown").tag(0); Text("Solids").tag(2); Text("Stripes").tag(3) }

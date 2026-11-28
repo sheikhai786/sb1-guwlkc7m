@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
+bash scripts/test-presentation.sh
 python3 scripts/generate_project.py
 xcodebuild -version
 xcodebuild -project GameSeagullNext.xcodeproj -scheme GameSeagullNext -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build/ios CODE_SIGNING_ALLOWED=NO build
