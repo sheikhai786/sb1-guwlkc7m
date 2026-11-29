@@ -56,3 +56,7 @@ The occlusion expectations and test code are included; the private screenshots a
 Actual pocketing success, rebound response, cue power, spin, touching-ball/rack behavior, arbitrary skins, reliable solids/stripes classification, extension memory, phone latency and battery use need independent device measurements. In particular, observing the first game guide does not calibrate the continuation after a cushion or guarantee the ball reaches the shown endpoint at the chosen power.
 
 The app remains a manual PiP assistant. It does not control GamePigeon or draw table-aligned lines directly in the game. Do not describe the release as a verified automatic aimbot or as guaranteeing pots.
+
+## 0.2.3 color regression
+
+107 core checks, including 18 synthetic cloth color/brightness scenes; 192 stress cases; 84 private occlusion variants including red felt. All passed locally. Real red-table shot accuracy remains unverified because the supplied frame has a hidden pocket. See release notes for scope.

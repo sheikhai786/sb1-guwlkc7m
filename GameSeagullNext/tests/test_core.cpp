@@ -118,6 +118,19 @@ int main(){
  check(guideState.valid&&guideState.guide.confidence>=.62&&length(guideState.guide.contact-V{155,250})<1.5,"recognize connected hollow game contact circle");
  check(guideState.guide.objectObserved&&guideState.guide.objectDirection.y<-.98,"recognize game-drawn outgoing object stub");
  check(predictObserved(v).lines.empty(),"white line without an observed contact ring does not invent a prediction");
+ // Synthetic theme fixtures: change only the cloth, never the object-ball
+ // colors. Include red (reported), blue, purple, pink, amber and green.
+ for(auto color:std::vector<std::vector<int>>{{125,28,28},{28,60,125},{100,28,125},{125,28,95},{125,100,28},{28,125,112}}){
+  for(double light:{.8,1.,1.2}){
+   Fixture theme=guideFixture;
+   for(int y=0;y<theme.h;++y)for(int x=0;x<theme.w;++x){auto i=y*theme.stride+x*4;
+    if(theme.p[i]==112&&theme.p[i+1]==125&&theme.p[i+2]==28)theme.pixel(x,y,int(color[0]*light),int(color[1]*light),int(color[2]*light));
+   }
+   auto themed=theme.detect();
+   check(themed.valid&&themed.balls.size()==2&&themed.table.pockets.size()==6,"colored cloth preserves table, pockets and object balls");
+   check(themed.guide.confidence>=.62&&length(themed.guide.contact-V{155,250})<1.5,"colored cloth preserves observed contact guide");
+  }
+ }
  Fixture ring=f;ring.circle({220,410},7,245,245,245);ring.circle({220,410},5,28,125,112);
  check(ring.detect().balls.size()==3,"hollow aiming ring is not an object ball");
  // Simulate the dark status/diagram PiP hiding a corner and interior balls.

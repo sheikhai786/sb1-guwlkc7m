@@ -49,6 +49,42 @@ PASS: unique white cue classified
 PASS: recognize connected hollow game contact circle
 PASS: recognize game-drawn outgoing object stub
 PASS: white line without an observed contact ring does not invent a prediction
+PASS: colored cloth preserves table, pockets and object balls
+PASS: colored cloth preserves observed contact guide
+PASS: colored cloth preserves table, pockets and object balls
+PASS: colored cloth preserves observed contact guide
+PASS: colored cloth preserves table, pockets and object balls
+PASS: colored cloth preserves observed contact guide
+PASS: colored cloth preserves table, pockets and object balls
+PASS: colored cloth preserves observed contact guide
+PASS: colored cloth preserves table, pockets and object balls
+PASS: colored cloth preserves observed contact guide
+PASS: colored cloth preserves table, pockets and object balls
+PASS: colored cloth preserves observed contact guide
+PASS: colored cloth preserves table, pockets and object balls
+PASS: colored cloth preserves observed contact guide
+PASS: colored cloth preserves table, pockets and object balls
+PASS: colored cloth preserves observed contact guide
+PASS: colored cloth preserves table, pockets and object balls
+PASS: colored cloth preserves observed contact guide
+PASS: colored cloth preserves table, pockets and object balls
+PASS: colored cloth preserves observed contact guide
+PASS: colored cloth preserves table, pockets and object balls
+PASS: colored cloth preserves observed contact guide
+PASS: colored cloth preserves table, pockets and object balls
+PASS: colored cloth preserves observed contact guide
+PASS: colored cloth preserves table, pockets and object balls
+PASS: colored cloth preserves observed contact guide
+PASS: colored cloth preserves table, pockets and object balls
+PASS: colored cloth preserves observed contact guide
+PASS: colored cloth preserves table, pockets and object balls
+PASS: colored cloth preserves observed contact guide
+PASS: colored cloth preserves table, pockets and object balls
+PASS: colored cloth preserves observed contact guide
+PASS: colored cloth preserves table, pockets and object balls
+PASS: colored cloth preserves observed contact guide
+PASS: colored cloth preserves table, pockets and object balls
+PASS: colored cloth preserves observed contact guide
 PASS: hollow aiming ring is not an object ball
 PASS: large PiP obstruction rejected before pocket inference
 PASS: small corner PiP cannot impersonate a pocket
@@ -69,4 +105,4 @@ PASS: black frame rejected
 PASS: null input rejected
 PASS: invalid row stride rejected
 PASS: missing pocket fails closed
-RESULT: 71 checks passed. Synthetic 320x600 analysis mean 10.176 ms (host only).
+RESULT: 107 checks passed. Synthetic 320x600 analysis mean 12.3414 ms (host only).

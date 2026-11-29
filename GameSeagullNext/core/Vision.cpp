@@ -2,10 +2,41 @@
 #include <algorithm>
 #include <queue>
 #include <numeric>
+#include <array>
 namespace sg {
 struct RGB{int r,g,b;};
 struct Image{const uint8_t*p;int w,h,stride;RGB at(int x,int y)const{x=std::clamp(x,0,w-1);y=std::clamp(y,0,h-1);auto q=p+y*stride+x*4;return{q[2],q[1],q[0]};}};
-static bool felt(RGB c){return c.g>45&&c.g>c.r*1.24&&c.g>c.b*.85&&std::max(c.g,c.b)>c.r+25;}
+struct Chroma{double hue,saturation;int value;};
+static Chroma chroma(RGB c){
+ int hi=std::max({c.r,c.g,c.b}),lo=std::min({c.r,c.g,c.b}),delta=hi-lo;
+ if(delta==0)return{0,0,hi};
+ double hue=hi==c.r?60.*(c.g-c.b)/delta:hi==c.g?120.+60.*(c.b-c.r)/delta:240.+60.*(c.r-c.g)/delta;
+ if(hue<0)hue+=360;
+ return{hue,double(delta)/std::max(1,hi),hi};
+}
+static double hueDistance(double a,double b){double d=std::abs(a-b);return std::min(d,360-d);}
+struct ClothModel{
+ double hue=0,saturation=0;bool valid=false;
+ bool matches(RGB c)const{auto q=chroma(c);return valid&&q.value>40&&q.saturation>std::max(.32,saturation*.72)&&hueDistance(q.hue,hue)<18;}
+};
+static ClothModel findCloth(const Image& im){
+ // Fit the dominant saturated surface in the central screen. Gray Messages UI,
+ // black pockets and white guides cannot vote for a cloth color. Saturation
+ // separates red cloth from the less-saturated wooden surround.
+ std::array<int,36> histogram{};std::vector<Chroma> samples;
+ for(int y=im.h/10;y<im.h*9/10;y+=2)for(int x=im.w/10;x<im.w*9/10;x+=2){
+  auto c=chroma(im.at(x,y));if(c.value<=45||c.saturation<.35)continue;
+  histogram[int(c.hue/10)%36]+=int(c.saturation*8);samples.push_back(c);
+ }
+ int best=-1,score=0;
+ for(int i=0;i<36;++i){int n=histogram[(i+35)%36]+histogram[i]+histogram[(i+1)%36];if(n>score){score=n;best=i;}}
+ if(best<0)return{};
+ double sx=0,sy=0;std::vector<double> saturations;
+ for(auto c:samples)if(hueDistance(c.hue,best*10.+5)<20){double a=c.hue*3.141592653589793/180;sx+=std::cos(a);sy+=std::sin(a);saturations.push_back(c.saturation);}
+ if(saturations.size()<size_t(im.w*im.h/80))return{};
+ std::sort(saturations.begin(),saturations.end());double hue=std::atan2(sy,sx)*180/3.141592653589793;if(hue<0)hue+=360;
+ return{hue,saturations[saturations.size()/2],true};
+}
 struct Component{std::vector<int> ids;int l=10000,t=10000,r=0,b=0;};
 static std::vector<Component> components(std::vector<uint8_t> mask,int w,int h){
  std::vector<Component> out;std::vector<int> q;
@@ -20,6 +51,8 @@ State detectBGRA(const uint8_t*p,int w,int h,int stride){
  State s;s.reason="No supported table";
  if(!p||w<64||h<64||w>1280||h>1280||stride<w*4)return s;
  Image im{p,w,h,stride};std::vector<uint8_t> mask(w*h);
+ const auto cloth=findCloth(im);if(!cloth.valid){s.reason="Cloth color unclear";return s;}
+ auto felt=[&](RGB c){return cloth.matches(c);};
  for(int y=0;y<h;++y)for(int x=0;x<w;++x)mask[y*w+x]=felt(im.at(x,y));
  auto cs=components(mask,w,h);if(cs.empty())return s;
  auto table=std::max_element(cs.begin(),cs.end(),[](auto&a,auto&b){return a.ids.size()<b.ids.size();});
@@ -34,7 +67,7 @@ State detectBGRA(const uint8_t*p,int w,int h,int stride){
  double nominalRadius=std::min(tw,th)/36.;
  std::vector<uint8_t> panels(w*h);
  for(int y=0;y<h;++y)for(int x=0;x<w;++x){auto c=im.at(x,y);
-  panels[y*w+x]=c.r<65&&c.g<75&&c.b<90&&c.b>c.r+5&&c.b>=c.g;
+  panels[y*w+x]=c.r<65&&c.g<75&&c.b<90&&c.b>c.r+5&&c.b>=c.g&&!felt(c);
  }
  for(const auto& panel:components(panels,w,h)){
   double pw=panel.r-panel.l+1,ph=panel.b-panel.t+1;
@@ -63,7 +96,7 @@ State detectBGRA(const uint8_t*p,int w,int h,int stride){
  RGB base{};for(int id:table->ids){auto c=im.at(id%w,id/w);base.r+=c.r;base.g+=c.g;base.b+=c.b;}
  int n=(int)table->ids.size();base.r/=n;base.g/=n;base.b/=n;
  std::fill(mask.begin(),mask.end(),0);
- for(int y=table->t+2;y<table->b-1;++y)for(int x=table->l+2;x<table->r-1;++x){auto c=im.at(x,y);int dist=int((std::abs(c.r-base.r)+std::abs(c.g-base.g)+std::abs(c.b-base.b))*120./std::clamp(base.g,70,180));mask[y*w+x]=dist>85;}
+ for(int y=table->t+2;y<table->b-1;++y)for(int x=table->l+2;x<table->r-1;++x){auto c=im.at(x,y);int dist=int((std::abs(c.r-base.r)+std::abs(c.g-base.g)+std::abs(c.b-base.b))*120./std::clamp(std::max({base.r,base.g,base.b}),70,180));mask[y*w+x]=dist>85;}
  // Opening separates thin guidelines from ball silhouettes before connected components.
  std::vector<uint8_t> eroded(w*h),opened(w*h);
  for(int y=1;y<h-1;++y)for(int x=1;x<w-1;++x){bool all=true;for(int dy=-1;dy<=1;++dy)for(int dx=-1;dx<=1;++dx)all=all&&mask[(y+dy)*w+x+dx];eroded[y*w+x]=all;}
@@ -83,7 +116,7 @@ State detectBGRA(const uint8_t*p,int w,int h,int stride){
  // Components alone cannot split those shapes. The search is bounded at the 640 px capture size.
  struct Candidate{V p;double r,score;};std::vector<Candidate> candidates;
  constexpr int rings=24;V directions[rings];for(int k=0;k<rings;++k){double a=k*6.283185307179586/rings;directions[k]={std::cos(a),std::sin(a)};}
- auto difference=[&](RGB c){return int((std::abs(c.r-base.r)+std::abs(c.g-base.g)+std::abs(c.b-base.b))*120./std::clamp(base.g,70,180));};
+ auto difference=[&](RGB c){return int((std::abs(c.r-base.r)+std::abs(c.g-base.g)+std::abs(c.b-base.b))*120./std::clamp(std::max({base.r,base.g,base.b}),70,180));};
  for(int y=table->t+int(nominal);y<table->b-nominal;y+=2)for(int x=table->l+int(nominal);x<table->r-nominal;x+=2){
   if(difference(im.at(x,y))<45)continue;
   for(double factor:{.85,1.0,1.15}){double rad=nominal*factor;int edge=0,inside=0,outside=0,bins[8]={},k=0;double strength=0;
@@ -131,7 +164,7 @@ State detectBGRA(const uint8_t*p,int w,int h,int stride){
  int cueCount=0,ci=-1;for(int i=0;i<(int)s.balls.size();++i)if(s.balls[i].kind==cue){++cueCount;ci=i;}
  if(cueCount!=1){s.reason="Cue ball ambiguous";return s;}
  if(t.pockets.size()!=6){s.reason="Six pockets not verified";return s;}
- // Green cushion trim is not the playing boundary. Its cross-section has a
+ // Cloth-colored cushion trim is not the playing boundary. Its cross-section has a
  // bright bevel followed by a dark seam. Use robust edge profiles, away from
  // pocket mouths; accept only four supported valleys, otherwise do not guess.
  auto seam=[&](int side){
@@ -140,7 +173,7 @@ State detectBGRA(const uint8_t*p,int w,int h,int stride){
    for(int i=20;i<=80;++i){if(i>44&&i<56)continue;
     double f=i/100.;int x=side<2?int(side==0?t.left+step:t.right-step):int(t.left+tw*f);
     int y=side<2?int(t.top+th*f):int(side==2?t.top+step:t.bottom-step);
-    auto c=im.at(x,y);if(felt(c))samples.push_back(c.g);
+    auto c=im.at(x,y);if(felt(c))samples.push_back(std::max({c.r,c.g,c.b}));
    }
    if(samples.size()<20)profile.push_back(255);else{std::sort(samples.begin(),samples.end());profile.push_back(samples[samples.size()/2]);}
   }
@@ -165,9 +198,9 @@ State detectBGRA(const uint8_t*p,int w,int h,int stride){
    int start=-1,faceCount=0;
    for(int k=int(lo);k<=int(hi)+1;++k){
     int x=side<2?int(std::round(probe)):k,y=side<2?k:int(std::round(probe));
-    bool green=k<=hi&&felt(im.at(x,y));
-    if(green&&start<0)start=k;
-    if(!green&&start>=0){if(k-start>r*4){
+    bool clothPixel=k<=hi&&felt(im.at(x,y));
+    if(clothPixel&&start<0)start=k;
+    if(!clothPixel&&start>=0){if(k-start>r*4){
       V a=side<2?V{wall,double(start)}:V{double(start),wall};
       V b=side<2?V{wall,double(k-1)}:V{double(k-1),wall};
       t.rails.push_back({a,b});++faceCount;
