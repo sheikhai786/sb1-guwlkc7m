@@ -13,6 +13,9 @@ final class LiveController: NSObject, ObservableObject, AVPictureInPictureSample
     @Published var flipPreview = UserDefaults.standard.bool(forKey: "flipPreview") {
         didSet { UserDefaults.standard.set(flipPreview, forKey: "flipPreview") }
     }
+    @Published var narrowViewer = UserDefaults.standard.object(forKey: "narrowViewer") == nil ? true : UserDefaults.standard.bool(forKey: "narrowViewer") {
+        didSet { UserDefaults.standard.set(narrowViewer, forKey: "narrowViewer") }
+    }
     @Published var brightLines = true
     @Published var frame: Frame?
     @Published var receivedFrames = 0
@@ -105,14 +108,16 @@ final class LiveController: NSObject, ObservableObject, AVPictureInPictureSample
         guard !paused else { return }
         if layer.status == .failed { layer.flush() }
         guard layer.isReadyForMoreMediaData else { return }
+        let layout = ViewerLayout(narrow: narrowViewer)
+        let width = Int(layout.width), height = Int(layout.height)
         let image = draw(now: now)
         var pixel: CVPixelBuffer?
         let attrs: [CFString: Any] = [kCVPixelBufferCGImageCompatibilityKey: true, kCVPixelBufferCGBitmapContextCompatibilityKey: true, kCVPixelBufferIOSurfacePropertiesKey: [:]]
-        guard CVPixelBufferCreate(kCFAllocatorDefault, 640, 360, kCVPixelFormatType_32BGRA, attrs as CFDictionary, &pixel) == kCVReturnSuccess, let pixel = pixel else { return }
+        guard CVPixelBufferCreate(kCFAllocatorDefault, width, height, kCVPixelFormatType_32BGRA, attrs as CFDictionary, &pixel) == kCVReturnSuccess, let pixel = pixel else { return }
         CVPixelBufferLockBaseAddress(pixel, [])
-        if let context = CGContext(data: CVPixelBufferGetBaseAddress(pixel), width: 640, height: 360, bitsPerComponent: 8, bytesPerRow: CVPixelBufferGetBytesPerRow(pixel), space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue), let cg = image.cgImage {
+        if let context = CGContext(data: CVPixelBufferGetBaseAddress(pixel), width: width, height: height, bitsPerComponent: 8, bytesPerRow: CVPixelBufferGetBytesPerRow(pixel), space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue), let cg = image.cgImage {
             // Copy the CGImage directly; the previous extra Y flip inverted the video.
-            context.draw(cg, in: CGRect(x: 0, y: 0, width: 640, height: 360))
+            context.draw(cg, in: CGRect(x: 0, y: 0, width: width, height: height))
         }
         CVPixelBufferUnlockBaseAddress(pixel, [])
         var format: CMVideoFormatDescription?
@@ -122,116 +127,135 @@ final class LiveController: NSObject, ObservableObject, AVPictureInPictureSample
         if CMSampleBufferCreateReadyWithImageBuffer(allocator: kCFAllocatorDefault, imageBuffer: pixel, formatDescription: format, sampleTiming: &timing, sampleBufferOut: &sample) == noErr, let sample = sample { layer.enqueue(sample) }
     }
     private func draw(now: Double) -> UIImage {
+        let layout = ViewerLayout(narrow: narrowViewer)
         let format = UIGraphicsImageRendererFormat(); format.scale = 1
-        return UIGraphicsImageRenderer(size: CGSize(width: 640, height: 360), format: format).image { renderer in
+        return UIGraphicsImageRenderer(size: CGSize(width: layout.width, height: layout.height), format: format).image { renderer in
             let c = renderer.cgContext
             UIColor(red: 0.035, green: 0.055, blue: 0.09, alpha: 1).setFill()
-            c.fill(CGRect(x: 0, y: 0, width: 640, height: 360))
-            func text(_ value: String, x: CGFloat = 14, y: CGFloat, size: CGFloat = 18, color: UIColor = .white) {
-                (value as NSString).draw(in: CGRect(x: x, y: y, width: 620-x, height: 30), withAttributes: [.font: UIFont.systemFont(ofSize: size, weight: .semibold), .foregroundColor: color])
+            c.fill(CGRect(x: 0, y: 0, width: layout.width, height: layout.height))
+            func box(_ r: [Double]) -> CGRect { CGRect(x: r[0], y: r[1], width: r[2], height: r[3]) }
+            func text(_ value: String, x: CGFloat = 12, y: CGFloat, size: CGFloat = 18, color: UIColor = .white, height: CGFloat = 30) {
+                (value as NSString).draw(in: CGRect(x: x, y: y, width: layout.width-12-Double(x), height: height), withAttributes: [.font: UIFont.systemFont(ofSize: size, weight: .semibold), .foregroundColor: color])
             }
-            let frame = presentation.map(at: now)
+            let held = presentation.map(at: now)
             let guide = config.enabled && presentation.canGuide(at: now)
-            text((assisted ? "SUGGESTED SHOT" : "YOUR CURRENT AIM") + (guide ? " · LIVE" : " · PAUSED"), y: 7)
-            guard let frame = frame, let encoded = frame.tableJPEG,
+            let portrait = (held?.photoRect?.count == 4) && held!.photoRect![3] > held!.photoRect![2]
+            let overview = layout.overview(portrait: portrait)
+            let showDetail = layout.narrow && !portrait
+            let mode = assisted ? "SUGGESTED SHOT" : "CURRENT AIM"
+            if layout.narrow {
+                text(mode, y: 6, size: 20)
+                text(guide ? "LIVE" : "NO LIVE GUIDANCE", y: 30, size: 12, color: guide ? .systemGreen : .systemOrange)
+            } else { text(mode + (guide ? " · LIVE" : " · NO LIVE GUIDANCE"), y: 7) }
+            // Keep the same two image slots and footer when tracking fails.
+            // Never swap the entire viewer between a text card and the table.
+            func placeholder(_ r: [Double]) {
+                UIColor(white: 0.14, alpha: 1).setFill();c.fill(box(r))
+                UIColor(white: 0.28, alpha: 1).setStroke();c.setLineWidth(1);c.stroke(box(r))
+            }
+            placeholder(overview)
+            if showDetail { placeholder(layout.detail);text("CONTACT CLOSE-UP · SAME ORIENTATION", y: 221, size: 12, color: .lightGray) }
+            func footer(_ message: String, note: String) {
+                text(message, y: layout.statusY, size: 18, color: guide ? .white : .systemOrange, height: layout.narrow ? 62 : 28)
+                text(note, y: layout.narrow ? 535 : 332, size: layout.narrow ? 12 : 14, color: .lightGray, height: 24)
+            }
+            guard let frame = held, let encoded = frame.tableJPEG,
                   let data = Data(base64Encoded: encoded), let photo = UIImage(data: data),
                   let rect = frame.photoRect, rect.count == 4, rect[2] > 0, rect[3] > 0 else {
-                let reason = presentation.latest?.reason ?? "Start screen broadcast"
-                text(reason.contains("obstructed") ? "Move viewer clear of the table" : "Waiting for a clear live table", y: 145, size: 25, color: .systemOrange)
-                text("Aim guidance appears on your actual table image", y: 190, size: 18, color: .lightGray)
+                text("Waiting for table", x: 22, y: overview[1]+overview[3]/2-12, size: 20, color: .lightGray)
+                footer(config.enabled ? presentation.pauseMessage(at: now) : "Assistance disabled", note: "Keep viewer beside the rails")
                 return
             }
             let suggestion = displaySuggestion(frame, advanced: config.advanced)
-            // Photo and trajectories share the exact same transform. Landscape
-            // stays as captured; portrait is rotated only to fit this compact PiP.
-            let transform = PreviewTransform(rect: rect, flip: flipPreview)
-            func point(_ p: [Double]) -> CGPoint {
-                let q = transform.point(p); return CGPoint(x: q[0], y: q[1])
+            func renderTable(viewport: [Double], crop: [Double]) {
+                let transform = PreviewTransform(rect: crop, flip: flipPreview, viewport: viewport, rotatePortrait: !layout.narrow)
+                func point(_ p: [Double]) -> CGPoint {
+                    let q = transform.point(p);return CGPoint(x: q[0], y: q[1])
+                }
+                c.saveGState();c.clip(to: box(viewport))
+                c.saveGState();c.setAlpha(guide ? 1 : 0.35)
+                c.translateBy(x: transform.center[0], y: transform.center[1]);c.rotate(by: transform.angle)
+                // The original photo may be larger than the close-up crop. Both
+                // image and line coordinates use the crop center and scale.
+                photo.draw(in: CGRect(x: (rect[0]-crop[0]-crop[2]/2)*transform.scale,
+                                      y: (rect[1]-crop[1]-crop[3]/2)*transform.scale,
+                                      width: rect[2]*transform.scale, height: rect[3]*transform.scale))
+                c.restoreGState()
+                if guide {
+                    let lines = displayedLines(frame: frame, assisted: assisted, advanced: config.advanced)
+                    var counts: [Int:Int] = [:]
+                    for line in lines where line.a.count == 2 && line.b.count == 2 {
+                        let count = counts[line.role, default: 0]
+                        guard count < (line.role == 2 ? 1 : 2) else { continue }
+                        counts[line.role] = count+1
+                        let a = point(line.a); var b = point(line.b)
+                        // Residual cue motion is an initial direction, not a power/distance promise.
+                        if line.role == 2 {
+                            let dx=b.x-a.x, dy=b.y-a.y, length=hypot(dx,dy)
+                            if length > 65 { b = CGPoint(x: a.x+dx*65/length, y: a.y+dy*65/length) }
+                        }
+                        let colors: [UIColor] = [.white, .cyan, .systemOrange, .systemGreen, .lightGray]
+                        let color = colors[max(0,min(4,line.role))]
+                        c.setLineDash(phase: 0, lengths: (line.role == 2 || line.role == 4) ? [5,4] : [])
+                        c.setLineCap(.round)
+                        for (width, ink) in [(CGFloat(5),UIColor.black.withAlphaComponent(0.65)),(CGFloat(brightLines ? 2.5 : 1.8),color)] {
+                            ink.setStroke(); c.setLineWidth(width)
+                            c.move(to: a); c.addLine(to: b); c.strokePath()
+                        }
+                        c.setLineDash(phase: 0, lengths: [])
+                        let angle = atan2(b.y-a.y,b.x-a.x)
+                        color.setFill(); c.move(to: b)
+                        c.addLine(to: CGPoint(x: b.x-8*cos(angle-0.45), y: b.y-8*sin(angle-0.45)))
+                        c.addLine(to: CGPoint(x: b.x-8*cos(angle+0.45), y: b.y-8*sin(angle+0.45)))
+                        c.closePath(); c.fillPath()
+                    }
+                    if assisted, let shot = suggestion {
+                        // Make the three different points explicit: object, pocket,
+                        // and where the CUE BALL CENTER must arrive (ghost circle).
+                        if let index=shot.ball, let balls=frame.balls, balls.indices.contains(index), balls[index].p.count==2 {
+                            let b=balls[index], q=point(b.p), r=max(8,b.r*transform.scale+4)
+                            UIColor.systemGreen.setStroke();c.setLineWidth(2.5)
+                            c.strokeEllipse(in:CGRect(x:q.x-r,y:q.y-r,width:2*r,height:2*r))
+                        }
+                        if let index=shot.pocket, let pockets=frame.pockets, pockets.indices.contains(index), pockets[index].count==2 {
+                            let q=point(pockets[index]);UIColor.systemGreen.setStroke();c.setLineWidth(3)
+                            c.strokeEllipse(in:CGRect(x:q.x-11,y:q.y-11,width:22,height:22))
+                        }
+                        if let ghost=shot.lines.first?.b, ghost.count==2 {
+                            let q=point(ghost), radius=(frame.balls?.first(where:{$0.kind==1})?.r ?? 5)*transform.scale
+                            UIColor.systemYellow.setStroke();c.setLineWidth(2.5)
+                            c.strokeEllipse(in:CGRect(x:q.x-radius,y:q.y-radius,width:radius*2,height:radius*2))
+                        }
+                    }
+                    if !assisted, let index = frame.firstBall, let balls = frame.balls, balls.indices.contains(index), balls[index].p.count == 2 {
+                        let ball = balls[index], q = point(ball.p), r = max(7,ball.r*transform.scale+3)
+                        UIColor.cyan.setStroke(); c.setLineWidth(2)
+                        c.strokeEllipse(in: CGRect(x: q.x-r, y: q.y-r, width: r*2, height: r*2))
+                    }
+                }
+    
+                c.restoreGState()
             }
-            c.saveGState()
-            c.setAlpha(guide ? 1 : 0.45)
-            c.translateBy(x: 320, y: 164)
-            c.rotate(by: CGFloat(transform.angle))
-            photo.draw(in: CGRect(x: -rect[2]*transform.scale/2, y: -rect[3]*transform.scale/2,
-                                  width: rect[2]*transform.scale, height: rect[3]*transform.scale))
-            c.restoreGState()
-            if guide {
-                // Keep the observed cue and object guide visible while adjusting a
-                // suggestion. Otherwise the green candidate appears unrelated
-                // to what the player is actually doing with the cue.
-                let observed = (frame.prediction ?? []).filter { $0.role == 0 || $0.role == 1 }
-                let lines = assisted ? (suggestion == nil ? [] : (suggestion!.lines + observed)) : (frame.prediction ?? [])
-                var counts: [Int:Int] = [:]
-                for line in lines where line.a.count == 2 && line.b.count == 2 {
-                    let count = counts[line.role, default: 0]
-                    guard count < (line.role == 2 ? 1 : 2) else { continue }
-                    counts[line.role] = count+1
-                    let a = point(line.a); var b = point(line.b)
-                    // Residual cue motion is an initial direction, not a power/distance promise.
-                    if line.role == 2 {
-                        let dx=b.x-a.x, dy=b.y-a.y, length=hypot(dx,dy)
-                        if length > 65 { b = CGPoint(x: a.x+dx*65/length, y: a.y+dy*65/length) }
-                    }
-                    let colors: [UIColor] = [.white, .cyan, .systemOrange, .systemGreen, .lightGray]
-                    let color = colors[max(0,min(4,line.role))]
-                    c.setLineDash(phase: 0, lengths: (line.role == 2 || line.role == 4) ? [5,4] : [])
-                    c.setLineCap(.round)
-                    for (width, ink) in [(CGFloat(5),UIColor.black.withAlphaComponent(0.65)),(CGFloat(brightLines ? 2.5 : 1.8),color)] {
-                        ink.setStroke(); c.setLineWidth(width)
-                        c.move(to: a); c.addLine(to: b); c.strokePath()
-                    }
-                    c.setLineDash(phase: 0, lengths: [])
-                    let angle = atan2(b.y-a.y,b.x-a.x)
-                    color.setFill(); c.move(to: b)
-                    c.addLine(to: CGPoint(x: b.x-8*cos(angle-0.45), y: b.y-8*sin(angle-0.45)))
-                    c.addLine(to: CGPoint(x: b.x-8*cos(angle+0.45), y: b.y-8*sin(angle+0.45)))
-                    c.closePath(); c.fillPath()
-                }
-                if assisted, let shot = suggestion {
-                    // Make the three different points explicit: object, pocket,
-                    // and where the CUE BALL CENTER must arrive (ghost circle).
-                    if let index=shot.ball, let balls=frame.balls, balls.indices.contains(index), balls[index].p.count==2 {
-                        let b=balls[index], q=point(b.p), r=max(8,b.r*transform.scale+4)
-                        UIColor.systemGreen.setStroke();c.setLineWidth(2.5)
-                        c.strokeEllipse(in:CGRect(x:q.x-r,y:q.y-r,width:2*r,height:2*r))
-                    }
-                    if let index=shot.pocket, let pockets=frame.pockets, pockets.indices.contains(index), pockets[index].count==2 {
-                        let q=point(pockets[index]);UIColor.systemGreen.setStroke();c.setLineWidth(3)
-                        c.strokeEllipse(in:CGRect(x:q.x-11,y:q.y-11,width:22,height:22))
-                    }
-                    if let ghost=shot.lines.first?.b, ghost.count==2 {
-                        let q=point(ghost), radius=(frame.balls?.first(where:{$0.kind==1})?.r ?? 5)*transform.scale
-                        UIColor.systemYellow.setStroke();c.setLineWidth(2.5)
-                        c.strokeEllipse(in:CGRect(x:q.x-radius,y:q.y-radius,width:radius*2,height:radius*2))
-                    }
-                }
-                if !assisted, let index = frame.firstBall, let balls = frame.balls, balls.indices.contains(index), balls[index].p.count == 2 {
-                    let ball = balls[index], q = point(ball.p), r = max(7,ball.r*transform.scale+3)
-                    UIColor.cyan.setStroke(); c.setLineWidth(2)
-                    c.strokeEllipse(in: CGRect(x: q.x-r, y: q.y-r, width: r*2, height: r*2))
-                }
-            }
+            renderTable(viewport: overview, crop: rect)
+            if showDetail { renderTable(viewport: layout.detail, crop: detailCrop(frame: frame, shot: assisted ? suggestion : nil, photoRect: rect)) }
+            if !guide { text("LAST VERIFIED IMAGE", x: 22, y: overview[1]+overview[3]/2-10, size: 17, color: .white) }
             let message: String
-            if !guide { message = "Tracking paused · predictions hidden" }
+            if !config.enabled { message = "Assistance disabled" }
+            else if !guide { message = presentation.pauseMessage(at: now) }
             else if assisted {
-                if let shot=suggestion {
-                    if guideMatchesSuggestion(frame: frame, shot: shot) {
-                        message = "Game guide aligns with pocket · power still matters"
-                    } else if let angle=alignmentDegrees(frame:frame,shot:shot), abs(angle)>0.35 {
-                        message = String(format:"Turn cue %.1f° %@ · yellow circle is the aim point",abs(angle),angle>0 ? "clockwise" : "counterclockwise")
-                    } else { message = "Fine-adjust · cyan path must reach green pocket" }
-                } else { message = "No clear candidate · use Current aim" }
+                if let shot = suggestion {
+                    if guideMatchesSuggestion(frame: frame, shot: shot) { message = "Guide reaches green pocket. Power still matters." }
+                    else if let angle = alignmentDegrees(frame: frame, shot: shot), abs(angle)>0.35 {
+                        message = String(format: "Turn %.1f° %@. Aim at yellow circle.", abs(angle), angle>0 ? "clockwise" : "counterclockwise")
+                    } else { message = "Fine-adjust cyan path toward green pocket" }
+                } else { message = "No clear direct shot. Showing current aim." }
             }
             else if frame.prediction?.isEmpty ?? true { message = "Waiting for the game's aiming circle" }
-            else if (frame.guideRail ?? -1) >= 0 { message = "White: game guide   Dashed: estimated bank" }
-            else if frame.objectObserved != true { message = "Contact found · outgoing guide not readable" }
-            else { message = "White: cue   Cyan: hit ball   Orange: cue after hit" }
-            text(message, y: 302, size: 18, color: guide ? .white : .systemOrange)
-            let note: String
-            if assisted, let suggestion = suggestion {
-                note = suggestion.stableGeometry == true ? "White: current cue · cyan: actual object guide · green: candidate" : "Precision shot · confirm cyan path · spin and power unmeasured"
-            } else { note = frame.scratch == true ? "Possible scratch · approximate, no spin" : "Approximate · spin and power are not measured" }
-            text(note, y: 332, size: 14, color: .lightGray)
+            else if (frame.guideRail ?? -1) >= 0 { message = "White: game guide. Dashes: estimated bank." }
+            else if frame.objectObserved != true { message = "Contact found; outgoing guide unclear" }
+            else { message = "White: cue. Cyan: hit ball. Orange: cue after hit." }
+            let note = !guide ? "Old image only · no predictions" : (frame.scratch == true ? "Possible scratch · approximate" : "Approximate · spin/power unmeasured")
+            footer(message, note: note)
         }
     }
     func pictureInPictureController(_ pictureInPictureController: AVPictureInPictureController, setPlaying playing: Bool) { paused = !playing }

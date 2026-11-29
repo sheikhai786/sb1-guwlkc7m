@@ -118,9 +118,21 @@ int main(){
  check(ring.detect().balls.size()==3,"hollow aiming ring is not an object ball");
  // Simulate the dark status/diagram PiP hiding a corner and interior balls.
  Fixture covered=f;covered.rect(20,35,150,230,16,18,31);
- auto blocked=covered.detect();check(!blocked.valid&&blocked.reason.find("obstructed")!=std::string::npos,"large PiP obstruction rejected before pocket inference");
+ auto blocked=covered.detect();check(!blocked.valid&&(blocked.reason.find("obstructed")!=std::string::npos||blocked.reason.find("Viewer covers")!=std::string::npos),"large PiP obstruction rejected before pocket inference");
  Fixture corner=f;corner.rect(235,30,300,115,16,18,31);
  check(!corner.detect().valid,"small corner PiP cannot impersonate a pocket");
+ // A navy border with green miniature contents is still an occluding PiP.
+ // Put it at all four corners and vary the inner content: the state must not
+ // oscillate merely because the viewer changes between text and live video.
+ for(bool right:{false,true})for(bool bottom:{false,true})for(bool live:{false,true}){
+  Fixture recursive=f;int x=right?245:-15,y=bottom?520:0;
+  recursive.rect(x,y,x+90,y+90,9,14,23);
+  if(live){recursive.rect(x+8,y+10,x+82,y+65,28,125,112);recursive.circle({double(x+60),double(y+35)},3,245,245,245);}
+  auto hidden=recursive.detect();
+  check(!hidden.valid&&hidden.reason.find("Viewer covers")!=std::string::npos,"viewer border rejects hidden corner with text or recursive video");
+ }
+ Fixture blue=f;blue.circle({200,350},7,20,30,60);
+ check(blue.detect().valid,"dark blue object ball is not a viewer panel");
  Fixture outside=f;outside.rect(40,0,200,30,16,18,31);
  check(outside.detect().valid,"compact PiP outside table preserves detection");
  Fixture blackBall=f;blackBall.circle({200,350},7,12,12,12);blackBall.circle({200,348},4,245,245,245);

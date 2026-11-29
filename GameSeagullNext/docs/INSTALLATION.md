@@ -1,3 +1,15 @@
+## Existing AltStore installation: 0.2.1
+
+After installation you may disconnect the iPhone and close the laptop. Analysis and the viewer run on your phone. AltServer is required for app installation and free-account refresh before the seven-day expiry; it is not the gameplay processor.
+
+To update, stop the previous broadcast in Control Center. Download the new release IPA and import it in AltStore with AltServer reachable; keep app extensions. Confirm 0.2.1 in Seagull Next. Leave **Narrow side viewer** enabled (change this only while the receiver is stopped), then start receiver, broadcast and floating view.
+
+Pinch the floating window smaller and place it beside the rails. Check all six pockets and every ball are visible. There is no always-safe corner. The narrower video layout is intended to fit the side space, but iOS chooses the actual size and this needs an iPhone check. If it still overlaps the table at minimum size, predictions will remain suppressed; that is a limitation, not a hidden successful shot.
+
+A dim LAST VERIFIED IMAGE is old and contains no live prediction. The footer tells you why guidance stopped. “No clear direct shot. Showing current aim.” means the model has no qualifying candidate; it does not mean capture stopped.
+
+---
+
 # Install the personal-test prototype
 
 The app and ReplayKit extension have compiled successfully on GitHub. Download `GameSeagullNext-UNSIGNED.ipa` from this repository's **Releases** page. The manifest beside it records package checks and its SHA-256. This is an unsigned experimental app, not a one-tap Safari install or a tested GamePigeon overlay.

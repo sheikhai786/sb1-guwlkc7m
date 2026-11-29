@@ -9,9 +9,9 @@ import ReplayKit
                 ScrollView {
                     VStack(alignment: .leading, spacing: 18) {
                         Text("Seagull Next").font(.largeTitle.bold())
-                        Text("0.2.0 · Game-guide tracking").font(.caption).foregroundStyle(.secondary)
+                        Text("0.2.1 · Compact viewer").font(.caption).foregroundStyle(.secondary)
                         Text("Extends the game’s visible aiming guides on your actual table. Keep the floating window clear of balls and pockets.").foregroundStyle(.secondary)
-                        LivePreview(controller: live).frame(height: 185).background(.black).clipShape(RoundedRectangle(cornerRadius: 16))
+                        LivePreview(controller: live).frame(height: live.narrowViewer ? 320 : 185).background(.black).clipShape(RoundedRectangle(cornerRadius: 16))
                         Text(live.status).font(.callout).accessibilityLabel("Status: \(live.status)")
                         Button(live.running ? "Stop receiver" : "1. Start receiver") { live.running ? live.stop() : live.start() }.buttonStyle(.borderedProminent)
                         VStack(alignment: .leading, spacing: 10) {
@@ -32,6 +32,8 @@ import ReplayKit
                             Text("Suggested shot").tag(true)
                         }.pickerStyle(.segmented)
                         Text("Current aim follows the game’s aiming circle. White = cue; cyan = object-ball guide; orange = cue after contact. Gray dashes are an estimated bank, not a measured rebound.").font(.footnote).foregroundStyle(.secondary)
+                        Toggle("Narrow side viewer", isOn: $live.narrowViewer).disabled(live.running)
+                        Text("Default: a narrow panel with the actual table and a magnified contact view. Stop the receiver to change layout. Pinch the floating window smaller and place it beside the rails; no corner is always clear. iOS controls its final size.").font(.footnote).foregroundStyle(.secondary)
                         Toggle("Rotate preview 180°", isOn: $live.flipPreview)
                         Text("Suggested mode: green circles mark the ball and pocket. Aim the cue-ball center through the yellow circle. The app checks whether the game’s outgoing guide aligns with the selected pocket. Precision shots are labelled and need fine adjustment; paths that clip the modeled jaws are withheld. If none qualify, use Current aim.").font(.footnote).foregroundStyle(.secondary)
                         Toggle("Experimental banks and combinations", isOn: $live.config.advanced)

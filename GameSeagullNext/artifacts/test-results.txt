@@ -49,6 +49,15 @@ PASS: white line without an observed contact ring does not invent a prediction
 PASS: hollow aiming ring is not an object ball
 PASS: large PiP obstruction rejected before pocket inference
 PASS: small corner PiP cannot impersonate a pocket
+PASS: viewer border rejects hidden corner with text or recursive video
+PASS: viewer border rejects hidden corner with text or recursive video
+PASS: viewer border rejects hidden corner with text or recursive video
+PASS: viewer border rejects hidden corner with text or recursive video
+PASS: viewer border rejects hidden corner with text or recursive video
+PASS: viewer border rejects hidden corner with text or recursive video
+PASS: viewer border rejects hidden corner with text or recursive video
+PASS: viewer border rejects hidden corner with text or recursive video
+PASS: dark blue object ball is not a viewer panel
 PASS: compact PiP outside table preserves detection
 PASS: black ball with large white number spot stays ineligible by default
 PASS: ambiguous cue fails closed
@@ -57,4 +66,4 @@ PASS: black frame rejected
 PASS: null input rejected
 PASS: invalid row stride rejected
 PASS: missing pocket fails closed
-RESULT: 59 checks passed. Synthetic 320x600 analysis mean 9.26528 ms (host only).
+RESULT: 68 checks passed. Synthetic 320x600 analysis mean 10.5003 ms (host only).

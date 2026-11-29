@@ -14,13 +14,13 @@ final class SampleHandler: RPBroadcastSampleHandler {
     private var reconnectAt = 0.0
     private var active = false
     private var output: CVPixelBuffer?
-    private var previous: [[Double]] = []
+    private var motion = CaptureMotionGate()
 
     override func broadcastStarted(withSetupInfo setupInfo: [String : NSObject]?) {
         worker.async { self.active = true; self.connect() }
     }
     override func broadcastPaused() { worker.async { self.active = false; self.sendStatus("Capture paused") } }
-    override func broadcastResumed() { worker.async { self.active = true; self.previous = [] } }
+    override func broadcastResumed() { worker.async { self.active = true; self.motion = CaptureMotionGate() } }
     override func broadcastFinished() {
         worker.async { self.active = false; self.sendStatus("Capture stopped"); self.link?.cancel(); self.link = nil; self.output = nil }
     }
@@ -67,15 +67,9 @@ final class SampleHandler: RPBroadcastSampleHandler {
         context.render(image, to: output, bounds: CGRect(x: 0, y: 0, width: width, height: height), colorSpace: CGColorSpaceCreateDeviceRGB())
         let text = SGBridge.analyze(output, group: config.group, advanced: config.advanced, eightAllowed: config.eightAllowed)
         guard let raw = text.data(using: .utf8), var state = (try? JSONSerialization.jsonObject(with: raw)) as? [String: Any] else { return }
-        let balls = (state["balls"] as? [[String: Any]] ?? []).compactMap { $0["p"] as? [Double] }
-        // Suppress recommendations while balls move; nearest-neighbor displacement, not unstable component IDs.
-        let moving = balls.count != previous.count || balls.contains { p in
-            guard p.count == 2 else { return true }
-            let nearest = previous.filter { $0.count == 2 }.map { hypot($0[0]-p[0], $0[1]-p[1]) }.min() ?? 999
-            return nearest > 2
-        }
-        previous = balls
-        if moving { state["prediction"] = []; state["shots"] = []; state["reason"] = "Waiting for balls to settle" }
+        // Invalid detection must keep its actual cause (including PiP overlap).
+        // The former movement test overwrote it whenever the ball count changed.
+        motion.apply(to: &state)
         // Share only the detected playing surface, only while detection is valid.
         // Copy BGRA rows in the same order the detector reads them: photo and
         // geometry have one coordinate system (no independent CI/UIImage flip).

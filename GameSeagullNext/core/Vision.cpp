@@ -26,18 +26,38 @@ State detectBGRA(const uint8_t*p,int w,int h,int stride){
  double tw=table->r-table->l+1,th=table->b-table->t+1,aspect=std::max(tw,th)/std::min(tw,th);
  if(table->ids.size()<w*h*.20||aspect<1.5||aspect>2.35||table->ids.size()/(tw*th)<.70)return s;
  s.table={double(table->l),double(table->t),double(table->r),double(table->b),{},0};
+ // Detect the viewer's enclosing navy panel over the WHOLE image, not just
+ // its dark pixels inside the cloth. A live miniature table fills the panel
+ // with green and defeated the old interior-only test (especially after
+ // rotation/downsampling). The enclosing box remains occluded even when its
+ // contents resemble a second valid table. Never infer the hidden pocket.
+ double nominalRadius=std::min(tw,th)/36.;
+ std::vector<uint8_t> panels(w*h);
+ for(int y=0;y<h;++y)for(int x=0;x<w;++x){auto c=im.at(x,y);
+  panels[y*w+x]=c.r<65&&c.g<75&&c.b<90&&c.b>c.r+5&&c.b>=c.g;
+ }
+ for(const auto& panel:components(panels,w,h)){
+  double pw=panel.r-panel.l+1,ph=panel.b-panel.t+1;
+  if(std::min(pw,ph)<nominalRadius*5||std::max(pw,ph)<nominalRadius*9||panel.ids.size()<nominalRadius*nominalRadius*5)continue;
+  // Touching the visible felt box includes the six pocket mouths at its edge.
+  // Require a real overlap, not a panel merely alongside the table.
+  double overlapW=std::min(double(panel.r),s.table.right)-std::max(double(panel.l),s.table.left);
+  double overlapH=std::min(double(panel.b),s.table.bottom)-std::max(double(panel.t),s.table.top);
+  if(overlapW>nominalRadius*.35&&overlapH>nominalRadius*.35){
+   s.reason="Viewer covers table - shrink or move it beside the rails";return s;
+  }
+ }
  // A PiP/status panel can cover balls AND resemble black pocket mouths. Reject
  // large dark regions inside the playing surface before any pocket inference.
  // Small balls and rail shadows are below the area and width/height thresholds.
  std::vector<uint8_t> obstruction(w*h);
- double nominalRadius=std::min(tw,th)/36.;
  int inset=int(nominalRadius*2);
  for(int y=table->t+inset;y<table->b-inset;++y)for(int x=table->l+inset;x<table->r-inset;++x){
   auto c=im.at(x,y);obstruction[y*w+x]=std::max({c.r,c.g,c.b})<80&&!felt(c);
  }
  for(const auto& region:components(obstruction,w,h)){
   if(region.ids.size()>tw*th*.006&&region.r-region.l>nominalRadius*4&&region.b-region.t>nominalRadius*4){
-   s.reason="Table obstructed - move floating window above the table";return s;
+   s.reason="Table obstructed - shrink or move viewer beside the rails";return s;
   }
  }
  RGB base{};for(int id:table->ids){auto c=im.at(id%w,id/w);base.r+=c.r;base.g+=c.g;base.b+=c.b;}

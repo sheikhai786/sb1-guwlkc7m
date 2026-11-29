@@ -21,7 +21,7 @@ for i in 0..<12 {
     display.ingest(frame(10.5+Double(i)*0.125, i % 2 == 0))
     check(!display.canGuide(at: 10.5+Double(i)*0.125), "alternating detector states never flicker advice")
 }
-check(display.map(at: 13) == nil, "retained map expires after two seconds")
+check(display.map(at: 13) != nil && !display.canGuide(at: 13), "photo remains stable after two seconds without expired guidance")
 display.ingest(frame(14));display.ingest(frame(14.125));display.ingest(frame(14.25))
 check(display.canGuide(at: 14.25), "sustained recovery resumes guidance")
 check(!display.canGuide(at: 15.1), "stale transport hides advice without a new message")
@@ -76,3 +76,53 @@ changingColor.ingest(frame(20.125,true,100,"fixture",3))
 changingColor.ingest(frame(20.25,true,100,"fixture",2))
 check(changingColor.canGuide(at:20.25),"solid/stripe color flicker cannot blank an otherwise stationary current aim")
 print("TOTAL: \(count) presentation checks passed")
+
+var obstruction = LivePresentation()
+obstruction.ingest(frame(30));obstruction.ingest(frame(30.125));obstruction.ingest(frame(30.25))
+obstruction.ingest(frame(30.375,false,100,"Viewer covers table - shrink or move it beside the rails"))
+let blockedMessage = obstruction.pauseMessage(at:30.375)
+check(blockedMessage.contains("Viewer covers"),"viewer obstruction gets a concrete action")
+for i in 0..<18 {
+    let t=30.5+Double(i)*0.125
+    obstruction.ingest(frame(t,i % 3 != 2,100,i % 3 == 2 ? "Viewer covers table - shrink or move it beside the rails" : "fixture"))
+    check(!obstruction.canGuide(at:t) && obstruction.pauseMessage(at:t)==blockedMessage,"intermittent frames cannot flash live advice or change obstruction message")
+}
+check(obstruction.map(at:90) != nil && !obstruction.canGuide(at:90),"old photo remains available while expired advice stays hidden")
+check(obstruction.pauseMessage(at:90)=="Capture stopped updating","stopped transport has its own explanation")
+obstruction.ingest(frame(91));obstruction.ingest(frame(91.125));obstruction.ingest(frame(91.25))
+check(obstruction.canGuide(at:91.25),"three clear frames recover after an obstruction")
+
+var motion = CaptureMotionGate()
+func motionState(valid: Bool, x: Double = 100, reason: String = "fixture") -> [String:Any] {
+    ["valid":valid,"reason":reason,"balls":[["p":[x,100.0]]],"prediction":[1],"shots":[1]]
+}
+var motionFrame=motionState(valid:true);motion.apply(to:&motionFrame)
+check((motionFrame["shots"] as? [Int])?.isEmpty == true,"new motion stream starts without speculative advice")
+motionFrame=motionState(valid:true);motion.apply(to:&motionFrame)
+check((motionFrame["shots"] as? [Int])==[1],"stationary second sample preserves its analysis")
+motionFrame=motionState(valid:false,reason:"Viewer covers table");motion.apply(to:&motionFrame)
+check(motionFrame["reason"] as? String == "Viewer covers table","motion gate cannot erase the obstruction diagnosis")
+motionFrame=motionState(valid:true);motion.apply(to:&motionFrame)
+check(motionFrame["reason"] as? String == "Waiting for balls to settle","reacquisition resets old motion baseline")
+motionFrame=motionState(valid:true,x:110);motion.apply(to:&motionFrame)
+check((motionFrame["prediction"] as? [Int])?.isEmpty == true,"real movement still hides current and suggested predictions")
+
+let lowCandidate=recommendationFrame(score:12)
+let fallback=displayedLines(frame:lowCandidate,assisted:true,advanced:false)
+check(fallback.count==1 && fallback.first?.role==0,"no eligible suggestion preserves current aim without invented green lines")
+check(displayedLines(frame:suggested,assisted:true,advanced:false).count==2,"eligible suggestion includes the actual guide")
+
+let compact=ViewerLayout(narrow:true)
+check(compact.width/compact.height < 0.6,"side viewer emits a narrow video aspect ratio")
+let viewport=compact.overview(portrait:false)
+let sideMap=PreviewTransform(rect:[100,50,400,200],flip:false,viewport:viewport,rotatePortrait:false)
+check(sideMap.point([100,50])[0]<sideMap.point([500,250])[0] && sideMap.point([100,50])[1]<sideMap.point([500,250])[1],"side panel preserves landscape table orientation")
+let portraitMap=PreviewTransform(rect:[50,100,200,400],flip:false,viewport:compact.overview(portrait:true),rotatePortrait:false)
+check(portraitMap.angle==0 && portraitMap.point([150,100])[1]<portraitMap.point([150,500])[1],"portrait table stays upright in side panel")
+let crop=detailCrop(frame:frame(100),shot:nil,photoRect:[0,0,200,400])
+check(crop[0]>=0 && crop[1]>=0 && crop[0]+crop[2]<=200 && crop[1]+crop[3]<=400,"contact crop stays within captured pixels")
+let zoom=PreviewTransform(rect:crop,flip:false,viewport:compact.detail,rotatePortrait:false)
+let center=[crop[0]+crop[2]/2,crop[1]+crop[3]/2]
+check(abs(zoom.point(center)[0]-160)<0.001 && abs(zoom.point(center)[1]-344)<0.001,"close-up image and line center share identical mapping")
+check(compact.detail[1]+compact.detail[3]<compact.statusY,"close-up cannot overlap status text")
+print("TOTAL: \(count) presentation, capture and layout checks passed")

@@ -1,6 +1,6 @@
 # GameSeagull Next — engineering prototype
 
-**The app compiles on GitHub and earlier releases have been installed by the user through AltStore. Version 0.2.0 changes live aim to extend the game’s observed contact/outgoing guides; device shot accuracy is still unverified. No purchase is required.**
+**The app compiles on GitHub and earlier releases have been installed by the user through AltStore. Version 0.2.1 addresses viewer overlap and pause-state flicker and adds a narrow viewer; its final PiP fit and device shot accuracy are still unverified. No purchase is required.**
 
 The original goal was a $0, no-jailbreak, iPhone-only live GamePigeon aiming overlay. No verified route satisfying all those conditions was found. Ordinary signing cannot give a separate app the ability to draw transparent, table-aligned lines inside the installed GamePigeon extension.
 
@@ -18,7 +18,7 @@ This project implements the closest plausible independent native alternative: a 
 
 ## What was actually verified
 
-The C++ core compiled and ran on Linux. The verification report in `docs/VERIFICATION.md` contains the exact outcomes. The iOS app and extension compiled and linked for arm64 in [GitHub Actions run 1](https://github.com/sheikhai786/sb1-guwlkc7m/actions/runs/44252042969). Earlier versions were installed and used by the user; this does not validate this revision or shot outcomes. See the current verification report for the 48-case still-image guide evaluation.
+The C++ core compiled and ran on Linux. The verification report in `docs/VERIFICATION.md` contains the exact outcomes. The iOS app and extension compiled and linked for arm64 in [GitHub Actions run 1](https://github.com/sheikhai786/sb1-guwlkc7m/actions/runs/44252042969). Earlier versions were installed and used by the user; this does not validate this revision or shot outcomes. See the current verification report for the occlusion regression and the limitations of the older guide evaluation.
 
 ## Where to start
 
