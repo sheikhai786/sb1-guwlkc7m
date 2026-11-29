@@ -10,7 +10,9 @@ import zipfile
 
 ipa = pathlib.Path(sys.argv[1])
 with zipfile.ZipFile(ipa) as archive:
+    assert archive.testzip() is None, "Corrupt IPA ZIP entry"
     names = set(archive.namelist())
+    assert len(names) == len(archive.namelist()), "Duplicate ZIP entries"
     app = "Payload/GameSeagullNext.app/"
     extension = app + "PlugIns/Broadcast.appex/"
     bundles = []
@@ -25,8 +27,10 @@ with zipfile.ZipFile(ipa) as archive:
         assert filetype == 2, "Expected executable Mach-O"
         assert path + "PrivacyInfo.xcprivacy" in names
         bundles.append({"id": info["CFBundleIdentifier"], "version": info["CFBundleShortVersionString"],
-                        "minimumOS": info["MinimumOSVersion"], "executable": executable,
+                        "build": info["CFBundleVersion"], "minimumOS": info["MinimumOSVersion"], "executable": executable,
                         "architecture": "arm64", "bytes": len(binary)})
+    assert bundles[0]["version"] == bundles[1]["version"] and bundles[0]["build"] == bundles[1]["build"], "App/extension version mismatch"
+    assert bundles[1]["id"].startswith(bundles[0]["id"]+"."), "Extension bundle ID must belong to app"
     app_info = plistlib.loads(archive.read(app + "Info.plist"))
     assert app_info["CFBundleIcons"]["CFBundlePrimaryIcon"]["CFBundleIconName"] == "AppIcon", "Missing Home Screen icon declaration"
     assert app + "Assets.car" in names, "Missing compiled app icon assets"

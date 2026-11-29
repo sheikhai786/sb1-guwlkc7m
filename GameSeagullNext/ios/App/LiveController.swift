@@ -62,11 +62,14 @@ final class LiveController: NSObject, ObservableObject, AVPictureInPictureSample
                 guard self.peer == nil else { connection.cancel(); return }
                 let peer = FramedConnection(connection)
                 self.peer = peer
+                self.presentation.invalidate(reason: "Capture connected; checking fresh frames")
+                self.lastSettings = 0
                 self.status = "Capture connected; waiting for frame data."
                 peer.onMessage = { [weak self] data in
                     guard let self = self else { return }
                     guard let incoming = try? JSONDecoder().decode(Frame.self, from: data) else {
                         self.status = "Capture connected, but received invalid frame data."
+                        self.presentation.invalidate(reason: "Capture data invalid")
                         return
                     }
                     self.receivedFrames += 1
@@ -74,7 +77,11 @@ final class LiveController: NSObject, ObservableObject, AVPictureInPictureSample
                     self.presentation.ingest(incoming)
                     self.status = incoming.reason
                 }
-                peer.onClose = { [weak self] in self?.peer = nil; self?.frame = nil; self?.status = "Capture disconnected" }
+                peer.onClose = { [weak self] in
+                    self?.peer = nil;self?.frame = nil
+                    self?.presentation.invalidate(reason: "Capture disconnected")
+                    self?.status = "Capture disconnected"
+                }
                 peer.start(queue: .main)
             }
             server.stateUpdateHandler = { [weak self] state in
@@ -166,7 +173,7 @@ final class LiveController: NSObject, ObservableObject, AVPictureInPictureSample
                 footer(config.enabled ? presentation.pauseMessage(at: now) : "Assistance disabled", note: "Keep viewer beside the rails")
                 return
             }
-            let suggestion = displaySuggestion(frame, advanced: config.advanced)
+            let suggestion = displaySuggestion(frame, advanced: config.advanced, group: config.group, eightAllowed: config.eightAllowed)
             func renderTable(viewport: [Double], crop: [Double]) {
                 let transform = PreviewTransform(rect: crop, flip: flipPreview, viewport: viewport, rotatePortrait: !layout.narrow)
                 func point(_ p: [Double]) -> CGPoint {
@@ -182,12 +189,8 @@ final class LiveController: NSObject, ObservableObject, AVPictureInPictureSample
                                       width: rect[2]*transform.scale, height: rect[3]*transform.scale))
                 c.restoreGState()
                 if guide {
-                    let lines = displayedLines(frame: frame, assisted: assisted, advanced: config.advanced)
-                    var counts: [Int:Int] = [:]
-                    for line in lines where line.a.count == 2 && line.b.count == 2 {
-                        let count = counts[line.role, default: 0]
-                        guard count < (line.role == 2 ? 1 : 2) else { continue }
-                        counts[line.role] = count+1
+                    let lines = displayedLines(frame: frame, assisted: assisted, advanced: config.advanced, group: config.group, eightAllowed: config.eightAllowed)
+                    for line in lines {
                         let a = point(line.a); var b = point(line.b)
                         // Residual cue motion is an initial direction, not a power/distance promise.
                         if line.role == 2 {

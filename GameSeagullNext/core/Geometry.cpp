@@ -6,7 +6,11 @@ static constexpr double inf=1e30;
 bool Table::inside(V p,double m)const{return p.x>=left+m&&p.x<=right-m&&p.y>=top+m&&p.y<=bottom-m;}
 double rayCircle(V p,V d,V c,double r){
  d=unit(d); if(length(d)<.5)return inf;
- V q=p-c; double b=dot(q,d), disc=b*b-dot(q,q)+r*r;
+ V q=p-c;
+ // An origin already inside the collision disk is an immediate contact.
+ // Returning infinity here let overlapping detected balls be ignored entirely.
+ if(dot(q,q)<r*r-1e-9)return 0;
+ double b=dot(q,d), disc=b*b-dot(q,q)+r*r;
  if(disc<0)return inf;
  double t=-b-std::sqrt(disc);return t>=-1e-7?std::max(0.,t):inf;
 }
@@ -175,6 +179,10 @@ static bool stableDirect(const State&s,int ci,int bi,int pi,V direction){
 static bool legal(const Ball&b,const Options&o){if(b.kind==cue)return false;if(b.kind==eight)return o.eightAllowed;return o.group==unknown||b.kind==o.group;}
 std::vector<Shot> optimize(const State&s,const Options&o){
  std::vector<Shot> shots;int ci=cueIndex(s);if(!s.valid||ci<0)return shots;
+ // A physically overlapping stationary detection has no trustworthy ghost
+ // contact. Keep current observation separate; do not optimize this state.
+ for(size_t i=0;i<s.balls.size();++i)for(size_t j=i+1;j<s.balls.size();++j)
+  if(length(s.balls[i].p-s.balls[j].p)<s.balls[i].r+s.balls[j].r-.25)return shots;
  auto cb=s.balls[ci];double diagonal=std::hypot(s.table.right-s.table.left,s.table.bottom-s.table.top);
  auto add=[&](int bi,int pi,V first,std::vector<Segment> path,std::string type,int second=-1){
   if(path.empty()||!pocketBeforeRail(s.table,path.back().a,path.back().b,s.table.pockets[pi],s.balls[second>=0?second:bi].r))return;

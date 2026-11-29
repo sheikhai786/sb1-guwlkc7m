@@ -7,9 +7,16 @@ struct ShotView: Decodable {
 }
 // A suggestion is an uncalibrated candidate, never a guaranteed pocket. Suppress
 // low-ranked or scratch-prone candidates instead of always displaying something.
-func displaySuggestion(_ frame: Frame, advanced: Bool) -> ShotView? {
+func displaySuggestion(_ frame: Frame, advanced: Bool, group: Int = 0, eightAllowed: Bool = false) -> ShotView? {
     guard frame.valid, (frame.guideConfidence ?? 0) >= 0.62, (frame.railConfidence ?? 0) > 0.7 else { return nil }
-    return frame.shots?.first { !$0.scratch && $0.score >= 40 && (advanced || $0.type == "direct") }
+    return frame.shots?.first { shot in
+        guard !shot.scratch, shot.score >= 40, (advanced || shot.type == "direct"),
+              let index = shot.ball, let balls = frame.balls, balls.indices.contains(index) else { return false }
+        let kind = balls[index].kind
+        if kind == 1 { return false }
+        if kind == 4 { return eightAllowed }
+        return group == 0 || kind == group
+    }
 }
 func alignmentDegrees(frame: Frame, shot: ShotView) -> Double? {
     guard let actual=frame.prediction?.first, let proposed=shot.lines.first,
@@ -61,7 +68,15 @@ struct LivePresentation {
     private(set) var stableCount = 0
 
     mutating func ingest(_ incoming: Frame) {
+        let previousTime = latest?.capturedAt
         latest = incoming
+        guard let time = incoming.capturedAt, time.isFinite else {
+            invalidate(reason: "Capture timestamp missing");return
+        }
+        if let oldTime = previousTime {
+            if time <= oldTime { stableCount = 0;candidate = nil;blockingReason = "Waiting for fresh capture";return }
+            if time-oldTime > 0.75 { stableCount = 0;candidate = nil }
+        }
         guard incoming.valid, let table = incoming.table, table.count == 4,
               table[2] > table[0], table[3] > table[1] else {
             stableCount = 0; candidate = nil; blockingReason = incoming.reason; return
@@ -85,6 +100,10 @@ struct LivePresentation {
         // Do not replace the retained map with an unconfirmed one-frame detection.
         if stableCount >= 3 { lastGood = incoming; blockingReason = nil }
     }
+    mutating func invalidate(reason: String) {
+        latest = nil;candidate = nil;stableCount = 0;blockingReason = reason
+        // Retained photo is never live advice. Keep it dim until reacquisition.
+    }
     private func distance(_ a: BallView, _ b: BallView) -> Double {
         guard a.p.count == 2, b.p.count == 2 else { return .infinity }
         return hypot(a.p[0]-b.p[0], a.p[1]-b.p[1])
@@ -101,7 +120,7 @@ struct LivePresentation {
         return lastGood
     }
     func pauseMessage(at now: Double) -> String {
-        guard let current = latest else { return "Start screen broadcast" }
+        guard let current = latest else { return blockingReason ?? "Start screen broadcast" }
         guard let time = current.capturedAt, now >= time, now-time <= 0.75 else {
             return "Capture stopped updating"
         }
@@ -148,12 +167,12 @@ struct PreviewTransform {
     }
 }
 
-func displayedLines(frame: Frame, assisted: Bool, advanced: Bool) -> [LineView] {
-    if !assisted { return frame.prediction ?? [] }
+func displayedLines(frame: Frame, assisted: Bool, advanced: Bool, group: Int = 0, eightAllowed: Bool = false) -> [LineView] {
+    if !assisted { return drawableLines(frame.prediction ?? []) }
     let observed = (frame.prediction ?? []).filter { $0.role == 0 || $0.role == 1 }
     // No candidate is different from a capture failure. Keep showing observed
     // current aim, with an explicit no-candidate status and no green promise.
-    return (displaySuggestion(frame, advanced: advanced)?.lines ?? []) + observed
+    return drawableLines((displaySuggestion(frame, advanced: advanced, group: group, eightAllowed: eightAllowed)?.lines ?? []) + observed)
 }
 
 func detailCrop(frame: Frame, shot: ShotView?, photoRect: [Double]) -> [Double] {
@@ -169,4 +188,17 @@ func detailCrop(frame: Frame, shot: ShotView?, photoRect: [Double]) -> [Double] 
     let x = max(photoRect[0], min(photoRect[0]+photoRect[2]-width, focus[0]-width/2))
     let y = max(photoRect[1], min(photoRect[1]+photoRect[3]-height, focus[1]-height/2))
     return [x,y,width,height]
+}
+
+// A combination has three proposed legs. A global limit of two erased the
+// final object-to-pocket leg; retain all bounded supported path segments.
+func drawableLines(_ lines: [LineView]) -> [LineView] {
+    var counts: [Int:Int] = [:]
+    return lines.filter { line in
+        guard (0...4).contains(line.role), line.a.count == 2, line.b.count == 2,
+              (line.a+line.b).allSatisfy({ $0.isFinite }) else { return false }
+        let limit = line.role == 3 ? 3 : (line.role == 2 ? 1 : 2)
+        guard counts[line.role,default:0] < limit else { return false }
+        counts[line.role,default:0] += 1;return true
+    }
 }

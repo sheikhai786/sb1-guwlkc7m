@@ -12,7 +12,7 @@
       "passed": true,
       "reason": "Viewer covers table - shrink or move it beside the rails",
       "accepted": false,
-      "hostMilliseconds": 2.73
+      "hostMilliseconds": 2.5
     },
     {
       "image": "IMG_8734.jpeg",
@@ -21,7 +21,7 @@
       "passed": true,
       "reason": "Viewer covers table - shrink or move it beside the rails",
       "accepted": false,
-      "hostMilliseconds": 2.23
+      "hostMilliseconds": 2.94
     },
     {
       "image": "IMG_8734.jpeg",
@@ -30,7 +30,7 @@
       "passed": true,
       "reason": "Viewer covers table - shrink or move it beside the rails",
       "accepted": false,
-      "hostMilliseconds": 1.88
+      "hostMilliseconds": 1.83
     },
     {
       "image": "IMG_8734.jpeg",
@@ -39,7 +39,7 @@
       "passed": true,
       "reason": "Viewer covers table - shrink or move it beside the rails",
       "accepted": false,
-      "hostMilliseconds": 2.04
+      "hostMilliseconds": 1.93
     },
     {
       "image": "IMG_8734.jpeg",
@@ -48,7 +48,7 @@
       "passed": true,
       "reason": "Viewer covers table - shrink or move it beside the rails",
       "accepted": false,
-      "hostMilliseconds": 2.2
+      "hostMilliseconds": 1.82
     },
     {
       "image": "IMG_8734.jpeg",
@@ -57,7 +57,7 @@
       "passed": true,
       "reason": "Viewer covers table - shrink or move it beside the rails",
       "accepted": false,
-      "hostMilliseconds": 1.98
+      "hostMilliseconds": 7.79
     },
     {
       "image": "IMG_8734.jpeg",
@@ -66,7 +66,7 @@
       "passed": true,
       "reason": "Viewer covers table - shrink or move it beside the rails",
       "accepted": false,
-      "hostMilliseconds": 1.88
+      "hostMilliseconds": 3.77
     },
     {
       "image": "IMG_8734.jpeg",
@@ -75,12 +75,30 @@
       "passed": true,
       "reason": "Viewer covers table - shrink or move it beside the rails",
       "accepted": false,
-      "hostMilliseconds": 1.97
+      "hostMilliseconds": 3.24
     },
     {
       "image": "IMG_8734.jpeg",
       "rotation": 180,
       "brightness": 1.1,
+      "passed": true,
+      "reason": "Viewer covers table - shrink or move it beside the rails",
+      "accepted": false,
+      "hostMilliseconds": 3.52
+    },
+    {
+      "image": "IMG_8734.jpeg",
+      "rotation": 270,
+      "brightness": 1.0,
+      "passed": true,
+      "reason": "Viewer covers table - shrink or move it beside the rails",
+      "accepted": false,
+      "hostMilliseconds": 2.51
+    },
+    {
+      "image": "IMG_8734.jpeg",
+      "rotation": 270,
+      "brightness": 0.9,
       "passed": true,
       "reason": "Viewer covers table - shrink or move it beside the rails",
       "accepted": false,
@@ -89,29 +107,11 @@
     {
       "image": "IMG_8734.jpeg",
       "rotation": 270,
-      "brightness": 1.0,
-      "passed": true,
-      "reason": "Viewer covers table - shrink or move it beside the rails",
-      "accepted": false,
-      "hostMilliseconds": 2.09
-    },
-    {
-      "image": "IMG_8734.jpeg",
-      "rotation": 270,
-      "brightness": 0.9,
-      "passed": true,
-      "reason": "Viewer covers table - shrink or move it beside the rails",
-      "accepted": false,
-      "hostMilliseconds": 4.5
-    },
-    {
-      "image": "IMG_8734.jpeg",
-      "rotation": 270,
       "brightness": 1.1,
       "passed": true,
       "reason": "Viewer covers table - shrink or move it beside the rails",
       "accepted": false,
-      "hostMilliseconds": 1.96
+      "hostMilliseconds": 1.83
     },
     {
       "image": "IMG_8735.jpeg",
@@ -120,7 +120,7 @@
       "passed": true,
       "reason": "Viewer covers table - shrink or move it beside the rails",
       "accepted": false,
-      "hostMilliseconds": 2.25
+      "hostMilliseconds": 1.98
     },
     {
       "image": "IMG_8735.jpeg",
@@ -129,7 +129,7 @@
       "passed": true,
       "reason": "Viewer covers table - shrink or move it beside the rails",
       "accepted": false,
-      "hostMilliseconds": 1.86
+      "hostMilliseconds": 2.1
     },
     {
       "image": "IMG_8735.jpeg",
@@ -138,7 +138,7 @@
       "passed": true,
       "reason": "Viewer covers table - shrink or move it beside the rails",
       "accepted": false,
-      "hostMilliseconds": 1.8
+      "hostMilliseconds": 2.28
     },
     {
       "image": "IMG_8735.jpeg",
@@ -147,7 +147,7 @@
       "passed": true,
       "reason": "Viewer covers table - shrink or move it beside the rails",
       "accepted": false,
-      "hostMilliseconds": 2.04
+      "hostMilliseconds": 1.84
     },
     {
       "image": "IMG_8735.jpeg",
@@ -156,7 +156,7 @@
       "passed": true,
       "reason": "Viewer covers table - shrink or move it beside the rails",
       "accepted": false,
-      "hostMilliseconds": 2.27
+      "hostMilliseconds": 2.2
     },
     {
       "image": "IMG_8735.jpeg",
@@ -165,12 +165,21 @@
       "passed": true,
       "reason": "Viewer covers table - shrink or move it beside the rails",
       "accepted": false,
-      "hostMilliseconds": 2.82
+      "hostMilliseconds": 3.34
     },
     {
       "image": "IMG_8735.jpeg",
       "rotation": 180,
       "brightness": 1.0,
+      "passed": true,
+      "reason": "Viewer covers table - shrink or move it beside the rails",
+      "accepted": false,
+      "hostMilliseconds": 4.2
+    },
+    {
+      "image": "IMG_8735.jpeg",
+      "rotation": 180,
+      "brightness": 0.9,
       "passed": true,
       "reason": "Viewer covers table - shrink or move it beside the rails",
       "accepted": false,
@@ -179,20 +188,11 @@
     {
       "image": "IMG_8735.jpeg",
       "rotation": 180,
-      "brightness": 0.9,
-      "passed": true,
-      "reason": "Viewer covers table - shrink or move it beside the rails",
-      "accepted": false,
-      "hostMilliseconds": 2.21
-    },
-    {
-      "image": "IMG_8735.jpeg",
-      "rotation": 180,
       "brightness": 1.1,
       "passed": true,
       "reason": "Viewer covers table - shrink or move it beside the rails",
       "accepted": false,
-      "hostMilliseconds": 2.09
+      "hostMilliseconds": 2.83
     },
     {
       "image": "IMG_8735.jpeg",
@@ -201,7 +201,7 @@
       "passed": true,
       "reason": "Viewer covers table - shrink or move it beside the rails",
       "accepted": false,
-      "hostMilliseconds": 1.87
+      "hostMilliseconds": 2.54
     },
     {
       "image": "IMG_8735.jpeg",
@@ -210,92 +210,11 @@
       "passed": true,
       "reason": "Viewer covers table - shrink or move it beside the rails",
       "accepted": false,
-      "hostMilliseconds": 1.88
+      "hostMilliseconds": 2.86
     },
     {
       "image": "IMG_8735.jpeg",
       "rotation": 270,
-      "brightness": 1.1,
-      "passed": true,
-      "reason": "Viewer covers table - shrink or move it beside the rails",
-      "accepted": false,
-      "hostMilliseconds": 1.99
-    },
-    {
-      "image": "IMG_8737.jpeg",
-      "rotation": 0,
-      "brightness": 1.0,
-      "passed": true,
-      "reason": "Viewer covers table - shrink or move it beside the rails",
-      "accepted": false,
-      "hostMilliseconds": 1.9
-    },
-    {
-      "image": "IMG_8737.jpeg",
-      "rotation": 0,
-      "brightness": 0.9,
-      "passed": true,
-      "reason": "Viewer covers table - shrink or move it beside the rails",
-      "accepted": false,
-      "hostMilliseconds": 1.79
-    },
-    {
-      "image": "IMG_8737.jpeg",
-      "rotation": 0,
-      "brightness": 1.1,
-      "passed": true,
-      "reason": "Viewer covers table - shrink or move it beside the rails",
-      "accepted": false,
-      "hostMilliseconds": 1.81
-    },
-    {
-      "image": "IMG_8737.jpeg",
-      "rotation": 90,
-      "brightness": 1.0,
-      "passed": true,
-      "reason": "Viewer covers table - shrink or move it beside the rails",
-      "accepted": false,
-      "hostMilliseconds": 1.88
-    },
-    {
-      "image": "IMG_8737.jpeg",
-      "rotation": 90,
-      "brightness": 0.9,
-      "passed": true,
-      "reason": "Viewer covers table - shrink or move it beside the rails",
-      "accepted": false,
-      "hostMilliseconds": 1.94
-    },
-    {
-      "image": "IMG_8737.jpeg",
-      "rotation": 90,
-      "brightness": 1.1,
-      "passed": true,
-      "reason": "Viewer covers table - shrink or move it beside the rails",
-      "accepted": false,
-      "hostMilliseconds": 2.05
-    },
-    {
-      "image": "IMG_8737.jpeg",
-      "rotation": 180,
-      "brightness": 1.0,
-      "passed": true,
-      "reason": "Viewer covers table - shrink or move it beside the rails",
-      "accepted": false,
-      "hostMilliseconds": 2.21
-    },
-    {
-      "image": "IMG_8737.jpeg",
-      "rotation": 180,
-      "brightness": 0.9,
-      "passed": true,
-      "reason": "Viewer covers table - shrink or move it beside the rails",
-      "accepted": false,
-      "hostMilliseconds": 2.11
-    },
-    {
-      "image": "IMG_8737.jpeg",
-      "rotation": 180,
       "brightness": 1.1,
       "passed": true,
       "reason": "Viewer covers table - shrink or move it beside the rails",
@@ -304,12 +223,93 @@
     },
     {
       "image": "IMG_8737.jpeg",
+      "rotation": 0,
+      "brightness": 1.0,
+      "passed": true,
+      "reason": "Viewer covers table - shrink or move it beside the rails",
+      "accepted": false,
+      "hostMilliseconds": 4.83
+    },
+    {
+      "image": "IMG_8737.jpeg",
+      "rotation": 0,
+      "brightness": 0.9,
+      "passed": true,
+      "reason": "Viewer covers table - shrink or move it beside the rails",
+      "accepted": false,
+      "hostMilliseconds": 2.77
+    },
+    {
+      "image": "IMG_8737.jpeg",
+      "rotation": 0,
+      "brightness": 1.1,
+      "passed": true,
+      "reason": "Viewer covers table - shrink or move it beside the rails",
+      "accepted": false,
+      "hostMilliseconds": 3.36
+    },
+    {
+      "image": "IMG_8737.jpeg",
+      "rotation": 90,
+      "brightness": 1.0,
+      "passed": true,
+      "reason": "Viewer covers table - shrink or move it beside the rails",
+      "accepted": false,
+      "hostMilliseconds": 2.09
+    },
+    {
+      "image": "IMG_8737.jpeg",
+      "rotation": 90,
+      "brightness": 0.9,
+      "passed": true,
+      "reason": "Viewer covers table - shrink or move it beside the rails",
+      "accepted": false,
+      "hostMilliseconds": 2.72
+    },
+    {
+      "image": "IMG_8737.jpeg",
+      "rotation": 90,
+      "brightness": 1.1,
+      "passed": true,
+      "reason": "Viewer covers table - shrink or move it beside the rails",
+      "accepted": false,
+      "hostMilliseconds": 2.43
+    },
+    {
+      "image": "IMG_8737.jpeg",
+      "rotation": 180,
+      "brightness": 1.0,
+      "passed": true,
+      "reason": "Viewer covers table - shrink or move it beside the rails",
+      "accepted": false,
+      "hostMilliseconds": 2.7
+    },
+    {
+      "image": "IMG_8737.jpeg",
+      "rotation": 180,
+      "brightness": 0.9,
+      "passed": true,
+      "reason": "Viewer covers table - shrink or move it beside the rails",
+      "accepted": false,
+      "hostMilliseconds": 2.47
+    },
+    {
+      "image": "IMG_8737.jpeg",
+      "rotation": 180,
+      "brightness": 1.1,
+      "passed": true,
+      "reason": "Viewer covers table - shrink or move it beside the rails",
+      "accepted": false,
+      "hostMilliseconds": 4.9
+    },
+    {
+      "image": "IMG_8737.jpeg",
       "rotation": 270,
       "brightness": 1.0,
       "passed": true,
       "reason": "Viewer covers table - shrink or move it beside the rails",
       "accepted": false,
-      "hostMilliseconds": 1.83
+      "hostMilliseconds": 3.36
     },
     {
       "image": "IMG_8737.jpeg",
@@ -318,7 +318,7 @@
       "passed": true,
       "reason": "Viewer covers table - shrink or move it beside the rails",
       "accepted": false,
-      "hostMilliseconds": 1.89
+      "hostMilliseconds": 1.96
     },
     {
       "image": "IMG_8737.jpeg",
@@ -327,7 +327,7 @@
       "passed": true,
       "reason": "Viewer covers table - shrink or move it beside the rails",
       "accepted": false,
-      "hostMilliseconds": 1.79
+      "hostMilliseconds": 1.8
     },
     {
       "image": "IMG_8738.jpeg",
@@ -336,7 +336,7 @@
       "passed": true,
       "reason": "Viewer covers table - shrink or move it beside the rails",
       "accepted": false,
-      "hostMilliseconds": 2.17
+      "hostMilliseconds": 1.91
     },
     {
       "image": "IMG_8738.jpeg",
@@ -345,57 +345,12 @@
       "passed": true,
       "reason": "Viewer covers table - shrink or move it beside the rails",
       "accepted": false,
-      "hostMilliseconds": 1.99
+      "hostMilliseconds": 2.55
     },
     {
       "image": "IMG_8738.jpeg",
       "rotation": 0,
       "brightness": 1.1,
-      "passed": true,
-      "reason": "Viewer covers table - shrink or move it beside the rails",
-      "accepted": false,
-      "hostMilliseconds": 1.89
-    },
-    {
-      "image": "IMG_8738.jpeg",
-      "rotation": 90,
-      "brightness": 1.0,
-      "passed": true,
-      "reason": "Viewer covers table - shrink or move it beside the rails",
-      "accepted": false,
-      "hostMilliseconds": 1.97
-    },
-    {
-      "image": "IMG_8738.jpeg",
-      "rotation": 90,
-      "brightness": 0.9,
-      "passed": true,
-      "reason": "Viewer covers table - shrink or move it beside the rails",
-      "accepted": false,
-      "hostMilliseconds": 1.85
-    },
-    {
-      "image": "IMG_8738.jpeg",
-      "rotation": 90,
-      "brightness": 1.1,
-      "passed": true,
-      "reason": "Viewer covers table - shrink or move it beside the rails",
-      "accepted": false,
-      "hostMilliseconds": 1.79
-    },
-    {
-      "image": "IMG_8738.jpeg",
-      "rotation": 180,
-      "brightness": 1.0,
-      "passed": true,
-      "reason": "Viewer covers table - shrink or move it beside the rails",
-      "accepted": false,
-      "hostMilliseconds": 1.76
-    },
-    {
-      "image": "IMG_8738.jpeg",
-      "rotation": 180,
-      "brightness": 0.9,
       "passed": true,
       "reason": "Viewer covers table - shrink or move it beside the rails",
       "accepted": false,
@@ -403,12 +358,57 @@
     },
     {
       "image": "IMG_8738.jpeg",
+      "rotation": 90,
+      "brightness": 1.0,
+      "passed": true,
+      "reason": "Viewer covers table - shrink or move it beside the rails",
+      "accepted": false,
+      "hostMilliseconds": 2.04
+    },
+    {
+      "image": "IMG_8738.jpeg",
+      "rotation": 90,
+      "brightness": 0.9,
+      "passed": true,
+      "reason": "Viewer covers table - shrink or move it beside the rails",
+      "accepted": false,
+      "hostMilliseconds": 2.47
+    },
+    {
+      "image": "IMG_8738.jpeg",
+      "rotation": 90,
+      "brightness": 1.1,
+      "passed": true,
+      "reason": "Viewer covers table - shrink or move it beside the rails",
+      "accepted": false,
+      "hostMilliseconds": 1.87
+    },
+    {
+      "image": "IMG_8738.jpeg",
+      "rotation": 180,
+      "brightness": 1.0,
+      "passed": true,
+      "reason": "Viewer covers table - shrink or move it beside the rails",
+      "accepted": false,
+      "hostMilliseconds": 2.99
+    },
+    {
+      "image": "IMG_8738.jpeg",
+      "rotation": 180,
+      "brightness": 0.9,
+      "passed": true,
+      "reason": "Viewer covers table - shrink or move it beside the rails",
+      "accepted": false,
+      "hostMilliseconds": 1.82
+    },
+    {
+      "image": "IMG_8738.jpeg",
       "rotation": 180,
       "brightness": 1.1,
       "passed": true,
       "reason": "Viewer covers table - shrink or move it beside the rails",
       "accepted": false,
-      "hostMilliseconds": 2.75
+      "hostMilliseconds": 2.12
     },
     {
       "image": "IMG_8738.jpeg",
@@ -417,11 +417,38 @@
       "passed": true,
       "reason": "Viewer covers table - shrink or move it beside the rails",
       "accepted": false,
-      "hostMilliseconds": 1.83
+      "hostMilliseconds": 1.93
     },
     {
       "image": "IMG_8738.jpeg",
       "rotation": 270,
+      "brightness": 0.9,
+      "passed": true,
+      "reason": "Viewer covers table - shrink or move it beside the rails",
+      "accepted": false,
+      "hostMilliseconds": 2.01
+    },
+    {
+      "image": "IMG_8738.jpeg",
+      "rotation": 270,
+      "brightness": 1.1,
+      "passed": true,
+      "reason": "Viewer covers table - shrink or move it beside the rails",
+      "accepted": false,
+      "hostMilliseconds": 3.41
+    },
+    {
+      "image": "IMG_8745.jpeg",
+      "rotation": 0,
+      "brightness": 1.0,
+      "passed": true,
+      "reason": "Viewer covers table - shrink or move it beside the rails",
+      "accepted": false,
+      "hostMilliseconds": 3.64
+    },
+    {
+      "image": "IMG_8745.jpeg",
+      "rotation": 0,
       "brightness": 0.9,
       "passed": true,
       "reason": "Viewer covers table - shrink or move it beside the rails",
@@ -429,36 +456,27 @@
       "hostMilliseconds": 2.56
     },
     {
-      "image": "IMG_8738.jpeg",
-      "rotation": 270,
+      "image": "IMG_8745.jpeg",
+      "rotation": 0,
       "brightness": 1.1,
       "passed": true,
       "reason": "Viewer covers table - shrink or move it beside the rails",
       "accepted": false,
-      "hostMilliseconds": 2.48
+      "hostMilliseconds": 3.15
     },
     {
       "image": "IMG_8745.jpeg",
-      "rotation": 0,
+      "rotation": 90,
       "brightness": 1.0,
       "passed": true,
       "reason": "Viewer covers table - shrink or move it beside the rails",
       "accepted": false,
-      "hostMilliseconds": 2.23
+      "hostMilliseconds": 1.78
     },
     {
       "image": "IMG_8745.jpeg",
-      "rotation": 0,
+      "rotation": 90,
       "brightness": 0.9,
-      "passed": true,
-      "reason": "Viewer covers table - shrink or move it beside the rails",
-      "accepted": false,
-      "hostMilliseconds": 2.04
-    },
-    {
-      "image": "IMG_8745.jpeg",
-      "rotation": 0,
-      "brightness": 1.1,
       "passed": true,
       "reason": "Viewer covers table - shrink or move it beside the rails",
       "accepted": false,
@@ -467,29 +485,11 @@
     {
       "image": "IMG_8745.jpeg",
       "rotation": 90,
-      "brightness": 1.0,
-      "passed": true,
-      "reason": "Viewer covers table - shrink or move it beside the rails",
-      "accepted": false,
-      "hostMilliseconds": 2.34
-    },
-    {
-      "image": "IMG_8745.jpeg",
-      "rotation": 90,
-      "brightness": 0.9,
-      "passed": true,
-      "reason": "Viewer covers table - shrink or move it beside the rails",
-      "accepted": false,
-      "hostMilliseconds": 1.94
-    },
-    {
-      "image": "IMG_8745.jpeg",
-      "rotation": 90,
       "brightness": 1.1,
       "passed": true,
       "reason": "Viewer covers table - shrink or move it beside the rails",
       "accepted": false,
-      "hostMilliseconds": 1.82
+      "hostMilliseconds": 2.01
     },
     {
       "image": "IMG_8745.jpeg",
@@ -498,7 +498,7 @@
       "passed": true,
       "reason": "Viewer covers table - shrink or move it beside the rails",
       "accepted": false,
-      "hostMilliseconds": 1.84
+      "hostMilliseconds": 2.08
     },
     {
       "image": "IMG_8745.jpeg",
@@ -507,97 +507,97 @@
       "passed": true,
       "reason": "Viewer covers table - shrink or move it beside the rails",
       "accepted": false,
-      "hostMilliseconds": 1.93
+      "hostMilliseconds": 1.81
     },
     {
       "image": "IMG_8745.jpeg",
       "rotation": 180,
       "brightness": 1.1,
-      "passed": true,
-      "reason": "Viewer covers table - shrink or move it beside the rails",
-      "accepted": false,
-      "hostMilliseconds": 2.16
-    },
-    {
-      "image": "IMG_8745.jpeg",
-      "rotation": 270,
-      "brightness": 1.0,
-      "passed": true,
-      "reason": "Viewer covers table - shrink or move it beside the rails",
-      "accepted": false,
-      "hostMilliseconds": 2.94
-    },
-    {
-      "image": "IMG_8745.jpeg",
-      "rotation": 270,
-      "brightness": 0.9,
-      "passed": true,
-      "reason": "Viewer covers table - shrink or move it beside the rails",
-      "accepted": false,
-      "hostMilliseconds": 1.86
-    },
-    {
-      "image": "IMG_8745.jpeg",
-      "rotation": 270,
-      "brightness": 1.1,
-      "passed": true,
-      "reason": "Viewer covers table - shrink or move it beside the rails",
-      "accepted": false,
-      "hostMilliseconds": 1.84
-    },
-    {
-      "image": "IMG_8746.jpeg",
-      "rotation": 0,
-      "brightness": 1.0,
-      "passed": true,
-      "reason": "Viewer covers table - shrink or move it beside the rails",
-      "accepted": false,
-      "hostMilliseconds": 1.86
-    },
-    {
-      "image": "IMG_8746.jpeg",
-      "rotation": 0,
-      "brightness": 0.9,
-      "passed": true,
-      "reason": "Viewer covers table - shrink or move it beside the rails",
-      "accepted": false,
-      "hostMilliseconds": 2.18
-    },
-    {
-      "image": "IMG_8746.jpeg",
-      "rotation": 0,
-      "brightness": 1.1,
-      "passed": true,
-      "reason": "Viewer covers table - shrink or move it beside the rails",
-      "accepted": false,
-      "hostMilliseconds": 2.0
-    },
-    {
-      "image": "IMG_8746.jpeg",
-      "rotation": 90,
-      "brightness": 1.0,
-      "passed": true,
-      "reason": "Viewer covers table - shrink or move it beside the rails",
-      "accepted": false,
-      "hostMilliseconds": 1.87
-    },
-    {
-      "image": "IMG_8746.jpeg",
-      "rotation": 90,
-      "brightness": 0.9,
       "passed": true,
       "reason": "Viewer covers table - shrink or move it beside the rails",
       "accepted": false,
       "hostMilliseconds": 2.21
     },
     {
+      "image": "IMG_8745.jpeg",
+      "rotation": 270,
+      "brightness": 1.0,
+      "passed": true,
+      "reason": "Viewer covers table - shrink or move it beside the rails",
+      "accepted": false,
+      "hostMilliseconds": 2.54
+    },
+    {
+      "image": "IMG_8745.jpeg",
+      "rotation": 270,
+      "brightness": 0.9,
+      "passed": true,
+      "reason": "Viewer covers table - shrink or move it beside the rails",
+      "accepted": false,
+      "hostMilliseconds": 1.97
+    },
+    {
+      "image": "IMG_8745.jpeg",
+      "rotation": 270,
+      "brightness": 1.1,
+      "passed": true,
+      "reason": "Viewer covers table - shrink or move it beside the rails",
+      "accepted": false,
+      "hostMilliseconds": 1.93
+    },
+    {
+      "image": "IMG_8746.jpeg",
+      "rotation": 0,
+      "brightness": 1.0,
+      "passed": true,
+      "reason": "Viewer covers table - shrink or move it beside the rails",
+      "accepted": false,
+      "hostMilliseconds": 1.78
+    },
+    {
+      "image": "IMG_8746.jpeg",
+      "rotation": 0,
+      "brightness": 0.9,
+      "passed": true,
+      "reason": "Viewer covers table - shrink or move it beside the rails",
+      "accepted": false,
+      "hostMilliseconds": 2.13
+    },
+    {
+      "image": "IMG_8746.jpeg",
+      "rotation": 0,
+      "brightness": 1.1,
+      "passed": true,
+      "reason": "Viewer covers table - shrink or move it beside the rails",
+      "accepted": false,
+      "hostMilliseconds": 2.04
+    },
+    {
+      "image": "IMG_8746.jpeg",
+      "rotation": 90,
+      "brightness": 1.0,
+      "passed": true,
+      "reason": "Viewer covers table - shrink or move it beside the rails",
+      "accepted": false,
+      "hostMilliseconds": 2.57
+    },
+    {
+      "image": "IMG_8746.jpeg",
+      "rotation": 90,
+      "brightness": 0.9,
+      "passed": true,
+      "reason": "Viewer covers table - shrink or move it beside the rails",
+      "accepted": false,
+      "hostMilliseconds": 2.05
+    },
+    {
       "image": "IMG_8746.jpeg",
       "rotation": 90,
       "brightness": 1.1,
       "passed": true,
       "reason": "Viewer covers table - shrink or move it beside the rails",
       "accepted": false,
-      "hostMilliseconds": 2.3
+      "hostMilliseconds": 3.06
     },
     {
       "image": "IMG_8746.jpeg",
@@ -606,7 +606,7 @@
       "passed": true,
       "reason": "Viewer covers table - shrink or move it beside the rails",
       "accepted": false,
-      "hostMilliseconds": 1.94
+      "hostMilliseconds": 1.88
     },
     {
       "image": "IMG_8746.jpeg",
@@ -615,7 +615,7 @@
       "passed": true,
       "reason": "Viewer covers table - shrink or move it beside the rails",
       "accepted": false,
-      "hostMilliseconds": 1.82
+      "hostMilliseconds": 1.96
     },
     {
       "image": "IMG_8746.jpeg",
@@ -624,7 +624,7 @@
       "passed": true,
       "reason": "Viewer covers table - shrink or move it beside the rails",
       "accepted": false,
-      "hostMilliseconds": 1.87
+      "hostMilliseconds": 2.09
     },
     {
       "image": "IMG_8746.jpeg",
@@ -633,7 +633,7 @@
       "passed": true,
       "reason": "Viewer covers table - shrink or move it beside the rails",
       "accepted": false,
-      "hostMilliseconds": 1.79
+      "hostMilliseconds": 3.12
     },
     {
       "image": "IMG_8746.jpeg",
@@ -642,7 +642,7 @@
       "passed": true,
       "reason": "Viewer covers table - shrink or move it beside the rails",
       "accepted": false,
-      "hostMilliseconds": 2.26
+      "hostMilliseconds": 2.85
     },
     {
       "image": "IMG_8746.jpeg",
@@ -651,7 +651,7 @@
       "passed": true,
       "reason": "Viewer covers table - shrink or move it beside the rails",
       "accepted": false,
-      "hostMilliseconds": 2.11
+      "hostMilliseconds": 4.05
     }
   ]
 }

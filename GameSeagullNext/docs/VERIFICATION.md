@@ -1,12 +1,14 @@
-# Verification: 0.2.1
+# Verification: 0.2.2
 
 The user has installed earlier releases and supplied screenshots showing live ReplayKit/PiP processing during GamePigeon play. Those screenshots also demonstrated freezes, obscured tables, false balls, inaccurate cushion boundaries and missed recommendations. They establish basic live operation, not accuracy. This revision has not been exercised on the user's phone by the developer.
+
+See `FINAL_BUG_CHECK.md` for the 0.2.2 findings, stress/sanitizer checks and limits.
 
 ## Current evidence
 
 | Check | Result | Limit |
 |---|---|---|
-| C++ geometry, vision, guides and physics | 68 checks passing locally | Synthetic cases, including a navy viewer with green recursive contents at four corners |
+| C++ geometry, vision, guides and physics | 71 checks passing locally | Synthetic cases, including a navy viewer with green recursive contents at four corners |
 | Supplied obstructed game stills | 72/72 correctly rejected: six images, four rotations, three brightness levels | Development fixtures; rejection of hidden geometry, not guidance accuracy |
 | Existing 0.2.0 guide evaluation | Historical 48/48 guide-location checks | **Those screenshots also contain a PiP overlapping a pocket. They should not have established that the whole table was unobstructed.** The stricter full-frame test now suppresses their advice. The old `guide-acceptance.json` is retained as historical evidence only. |
 | Swift state, motion, coordinate and alignment tests | Required in macOS CI before compilation | No physical-device visual test |

@@ -42,7 +42,7 @@ check(abs(portrait.point([150,300])[0]-320)<0.001 && abs(portrait.point([150,300
 print("TOTAL: \(count) presentation and mapping checks passed")
 func recommendationFrame(score: Double = 80, scratch: Bool = false, type: String = "direct") -> Frame {
     let json = """
-    {"valid":true,"reason":"fixture","guideConfidence":0.9,"railConfidence":0.8,"objectObserved":true,"guideBall":1,"objectPocket":0,"prediction":[{"a":[0,0],"b":[10,0],"role":0}],"shots":[{"type":"\(type)","score":\(score),"effort":1,"scratch":\(scratch),"ball":1,"pocket":0,"lines":[{"a":[0,0],"b":[10,-10],"role":3}]}]}
+    {"valid":true,"reason":"fixture","guideConfidence":0.9,"railConfidence":0.8,"objectObserved":true,"guideBall":1,"objectPocket":0,"balls":[{"p":[0,0],"r":5,"kind":1},{"p":[10,0],"r":5,"kind":2}],"prediction":[{"a":[0,0],"b":[10,0],"role":0}],"shots":[{"type":"\(type)","score":\(score),"effort":1,"scratch":\(scratch),"ball":1,"pocket":0,"lines":[{"a":[0,0],"b":[10,-10],"role":3}]}]}
     """
     return try! JSONDecoder().decode(Frame.self,from:Data(json.utf8))
 }
@@ -126,3 +126,38 @@ let center=[crop[0]+crop[2]/2,crop[1]+crop[3]/2]
 check(abs(zoom.point(center)[0]-160)<0.001 && abs(zoom.point(center)[1]-344)<0.001,"close-up image and line center share identical mapping")
 check(compact.detail[1]+compact.detail[3]<compact.statusY,"close-up cannot overlap status text")
 print("TOTAL: \(count) presentation, capture and layout checks passed")
+
+// Final audit: three genuinely fresh observations are required after a gap.
+var gapRecovery=LivePresentation()
+gapRecovery.ingest(frame(100));gapRecovery.ingest(frame(100.125));gapRecovery.ingest(frame(100.25))
+check(gapRecovery.canGuide(at:100.25),"audit baseline has live guidance")
+gapRecovery.ingest(frame(110))
+check(!gapRecovery.canGuide(at:110),"one sample after a long capture gap cannot restore guidance")
+gapRecovery.ingest(frame(110.125));gapRecovery.ingest(frame(110.25))
+check(gapRecovery.canGuide(at:110.25),"three fresh post-gap samples restore guidance")
+var duplicates=LivePresentation()
+duplicates.ingest(frame(120));duplicates.ingest(frame(120));duplicates.ingest(frame(120))
+check(!duplicates.canGuide(at:120),"duplicate timestamps cannot masquerade as three observations")
+duplicates.ingest(frame(119))
+check(!duplicates.canGuide(at:120),"out-of-order timestamp invalidates tracking")
+
+gapRecovery.invalidate(reason:"Capture disconnected")
+check(!gapRecovery.canGuide(at:110.25) && gapRecovery.pauseMessage(at:110.25)=="Capture disconnected","disconnect hides advice immediately with a clear status")
+check(gapRecovery.map(at:110.25) != nil,"disconnect retains photo only")
+gapRecovery.ingest(frame(110.375));gapRecovery.ingest(frame(110.5))
+check(!gapRecovery.canGuide(at:110.5),"reconnect cannot reuse pre-disconnect stabilization")
+gapRecovery.ingest(frame(110.625))
+check(gapRecovery.canGuide(at:110.625),"reconnect succeeds after three fresh observations")
+let combinationLines = [LineView(a:[10,80],b:[10,60],role:3),LineView(a:[10,50],b:[50,20],role:3),LineView(a:[50,10],b:[100,0],role:3)]
+check(drawableLines(combinationLines).contains(where: { $0.b == [100,0] }),"combination viewer includes the final object-to-pocket leg")
+let brokenLines = [LineView(a:[],b:[10,20],role:0),LineView(a:[0,0],b:[Double.infinity,0],role:1),LineView(a:[0,0],b:[1,1],role:8)]
+check(drawableLines(brokenLines).isEmpty,"malformed or non-finite paths never reach drawing commands")
+check(displaySuggestion(suggested,advanced:false,group:3)==nil,"changing group immediately hides an old wrong-group recommendation")
+check(displaySuggestion(suggested,advanced:false,group:2) != nil,"matching selected group retains its recommendation")
+let eightJSON="""
+{"valid":true,"reason":"fixture","guideConfidence":0.9,"railConfidence":0.8,"balls":[{"p":[0,0],"r":5,"kind":1},{"p":[10,0],"r":5,"kind":4}],"shots":[{"type":"direct","score":80,"effort":1,"scratch":false,"ball":1,"pocket":0,"lines":[]}]}
+"""
+let eightFrame=try! JSONDecoder().decode(Frame.self,from:Data(eightJSON.utf8))
+check(displaySuggestion(eightFrame,advanced:false,eightAllowed:false)==nil,"revoking eight-ball permission hides buffered eight-ball advice immediately")
+check(displaySuggestion(eightFrame,advanced:false,eightAllowed:true) != nil,"explicit eight-ball permission allows its eligible candidate")
+print("TOTAL: \(count) final-audit presentation checks passed")

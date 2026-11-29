@@ -20,8 +20,12 @@ int main(){
  check(std::abs(rayCircle({0,2},{1,0},{10,0},2)-10)<1e-8,"tangent ray");
  check(rayCircle({0,0},{-1,0},{10,0},2)>1e20,"behind ray rejected");
  check(rayCircle({0,0},{0,0},{10,0},2)>1e20,"zero ray rejected");
+ check(rayCircle({0,0},{1,0},{0,0},2)==0,"ray starting inside collision disk cannot ignore obstacle");
+ check(rayCircle({0,0},{-1,0},{1,0},2)==0,"already-overlapping disk fails closed even when pointing away");
  check(std::abs(segmentDistance({5,3},{0,0},{10,0})-3)<1e-9,"segment perpendicular distance");
  check(std::abs(segmentDistance({12,0},{0,0},{10,0})-2)<1e-9,"segment endpoint clamp");
+ auto overlap=scene();overlap.balls[1].p=overlap.balls[0].p+V{0,-9};
+ check(optimize(overlap).empty(),"overlapping stationary detections cannot generate recommendations");
  auto s=scene();auto p=predict(s,{0,-1});check(p.firstBall==1,"nearest ball collision");
  check(std::abs(p.lines.front().b.y-190)<1e-6,"finite radius impact location");
  check(p.lines.size()>1&&p.lines[1].role==1,"object trajectory emitted");

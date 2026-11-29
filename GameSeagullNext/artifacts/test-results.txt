@@ -2,8 +2,11 @@ PASS: ray first contact
 PASS: tangent ray
 PASS: behind ray rejected
 PASS: zero ray rejected
+PASS: ray starting inside collision disk cannot ignore obstacle
+PASS: already-overlapping disk fails closed even when pointing away
 PASS: segment perpendicular distance
 PASS: segment endpoint clamp
+PASS: overlapping stationary detections cannot generate recommendations
 PASS: nearest ball collision
 PASS: finite radius impact location
 PASS: object trajectory emitted
@@ -66,4 +69,4 @@ PASS: black frame rejected
 PASS: null input rejected
 PASS: invalid row stride rejected
 PASS: missing pocket fails closed
-RESULT: 68 checks passed. Synthetic 320x600 analysis mean 10.5003 ms (host only).
+RESULT: 71 checks passed. Synthetic 320x600 analysis mean 10.176 ms (host only).
