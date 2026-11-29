@@ -1,0 +1,442 @@
+{
+  "basis": "Manually labelled visible game guides in four supplied stills; development fixtures, not held-out gameplay or shot-outcome validation",
+  "analysisLongSide": 640,
+  "cases": 48,
+  "passed": 19,
+  "maxContactErrorPixels": 358.065,
+  "maxObjectDirectionErrorDegrees": 9.586,
+  "results": [
+    {
+      "image": "IMG_8734.jpeg",
+      "rotation": 0,
+      "brightness": 1.0,
+      "contactErrorPixels": 6.021,
+      "objectDirectionErrorDegrees": null,
+      "passed": false,
+      "hostMilliseconds": 15.39
+    },
+    {
+      "image": "IMG_8734.jpeg",
+      "rotation": 0,
+      "brightness": 0.9,
+      "contactErrorPixels": 6.021,
+      "objectDirectionErrorDegrees": null,
+      "passed": false,
+      "hostMilliseconds": 14.33
+    },
+    {
+      "image": "IMG_8734.jpeg",
+      "rotation": 0,
+      "brightness": 1.1,
+      "contactErrorPixels": 5.764,
+      "objectDirectionErrorDegrees": null,
+      "passed": false,
+      "hostMilliseconds": 10.1
+    },
+    {
+      "image": "IMG_8734.jpeg",
+      "rotation": 90,
+      "brightness": 1.0,
+      "contactErrorPixels": 6.603,
+      "objectDirectionErrorDegrees": null,
+      "passed": false,
+      "hostMilliseconds": 9.08
+    },
+    {
+      "image": "IMG_8734.jpeg",
+      "rotation": 90,
+      "brightness": 0.9,
+      "contactErrorPixels": 6.603,
+      "objectDirectionErrorDegrees": null,
+      "passed": false,
+      "hostMilliseconds": 8.67
+    },
+    {
+      "image": "IMG_8734.jpeg",
+      "rotation": 90,
+      "brightness": 1.1,
+      "contactErrorPixels": 6.597,
+      "objectDirectionErrorDegrees": null,
+      "passed": false,
+      "hostMilliseconds": 8.95
+    },
+    {
+      "image": "IMG_8734.jpeg",
+      "rotation": 180,
+      "brightness": 1.0,
+      "contactErrorPixels": 6.673,
+      "objectDirectionErrorDegrees": null,
+      "passed": false,
+      "hostMilliseconds": 9.25
+    },
+    {
+      "image": "IMG_8734.jpeg",
+      "rotation": 180,
+      "brightness": 0.9,
+      "contactErrorPixels": 6.673,
+      "objectDirectionErrorDegrees": null,
+      "passed": false,
+      "hostMilliseconds": 10.5
+    },
+    {
+      "image": "IMG_8734.jpeg",
+      "rotation": 180,
+      "brightness": 1.1,
+      "contactErrorPixels": 6.66,
+      "objectDirectionErrorDegrees": null,
+      "passed": false,
+      "hostMilliseconds": 9.5
+    },
+    {
+      "image": "IMG_8734.jpeg",
+      "rotation": 270,
+      "brightness": 1.0,
+      "contactErrorPixels": 6.098,
+      "objectDirectionErrorDegrees": null,
+      "passed": false,
+      "hostMilliseconds": 9.25
+    },
+    {
+      "image": "IMG_8734.jpeg",
+      "rotation": 270,
+      "brightness": 0.9,
+      "contactErrorPixels": 6.098,
+      "objectDirectionErrorDegrees": null,
+      "passed": false,
+      "hostMilliseconds": 8.22
+    },
+    {
+      "image": "IMG_8734.jpeg",
+      "rotation": 270,
+      "brightness": 1.1,
+      "contactErrorPixels": 6.084,
+      "objectDirectionErrorDegrees": null,
+      "passed": false,
+      "hostMilliseconds": 9.75
+    },
+    {
+      "image": "IMG_8735.jpeg",
+      "rotation": 0,
+      "brightness": 1.0,
+      "contactErrorPixels": 0.916,
+      "objectDirectionErrorDegrees": 9.586,
+      "passed": false,
+      "hostMilliseconds": 9.11
+    },
+    {
+      "image": "IMG_8735.jpeg",
+      "rotation": 0,
+      "brightness": 0.9,
+      "contactErrorPixels": 1.952,
+      "objectDirectionErrorDegrees": 1.633,
+      "passed": true,
+      "hostMilliseconds": 7.97
+    },
+    {
+      "image": "IMG_8735.jpeg",
+      "rotation": 0,
+      "brightness": 1.1,
+      "contactErrorPixels": 0.916,
+      "objectDirectionErrorDegrees": 9.585,
+      "passed": false,
+      "hostMilliseconds": 11.5
+    },
+    {
+      "image": "IMG_8735.jpeg",
+      "rotation": 90,
+      "brightness": 1.0,
+      "contactErrorPixels": 1.403,
+      "objectDirectionErrorDegrees": 3.678,
+      "passed": true,
+      "hostMilliseconds": 9.5
+    },
+    {
+      "image": "IMG_8735.jpeg",
+      "rotation": 90,
+      "brightness": 0.9,
+      "contactErrorPixels": 1.403,
+      "objectDirectionErrorDegrees": 3.678,
+      "passed": true,
+      "hostMilliseconds": 10.0
+    },
+    {
+      "image": "IMG_8735.jpeg",
+      "rotation": 90,
+      "brightness": 1.1,
+      "contactErrorPixels": 1.403,
+      "objectDirectionErrorDegrees": 3.678,
+      "passed": true,
+      "hostMilliseconds": 10.17
+    },
+    {
+      "image": "IMG_8735.jpeg",
+      "rotation": 180,
+      "brightness": 1.0,
+      "contactErrorPixels": 1.605,
+      "objectDirectionErrorDegrees": 3.678,
+      "passed": true,
+      "hostMilliseconds": 9.72
+    },
+    {
+      "image": "IMG_8735.jpeg",
+      "rotation": 180,
+      "brightness": 0.9,
+      "contactErrorPixels": 1.605,
+      "objectDirectionErrorDegrees": 3.678,
+      "passed": true,
+      "hostMilliseconds": 8.74
+    },
+    {
+      "image": "IMG_8735.jpeg",
+      "rotation": 180,
+      "brightness": 1.1,
+      "contactErrorPixels": 1.605,
+      "objectDirectionErrorDegrees": 3.678,
+      "passed": true,
+      "hostMilliseconds": 9.05
+    },
+    {
+      "image": "IMG_8735.jpeg",
+      "rotation": 270,
+      "brightness": 1.0,
+      "contactErrorPixels": 0.783,
+      "objectDirectionErrorDegrees": 9.585,
+      "passed": false,
+      "hostMilliseconds": 10.99
+    },
+    {
+      "image": "IMG_8735.jpeg",
+      "rotation": 270,
+      "brightness": 0.9,
+      "contactErrorPixels": 0.783,
+      "objectDirectionErrorDegrees": 9.585,
+      "passed": false,
+      "hostMilliseconds": 9.11
+    },
+    {
+      "image": "IMG_8735.jpeg",
+      "rotation": 270,
+      "brightness": 1.1,
+      "contactErrorPixels": 0.783,
+      "objectDirectionErrorDegrees": 9.585,
+      "passed": false,
+      "hostMilliseconds": 10.18
+    },
+    {
+      "image": "IMG_8737.jpeg",
+      "rotation": 0,
+      "brightness": 1.0,
+      "contactErrorPixels": 1.4,
+      "objectDirectionErrorDegrees": 2.522,
+      "passed": true,
+      "hostMilliseconds": 14.63
+    },
+    {
+      "image": "IMG_8737.jpeg",
+      "rotation": 0,
+      "brightness": 0.9,
+      "contactErrorPixels": 1.4,
+      "objectDirectionErrorDegrees": 2.522,
+      "passed": true,
+      "hostMilliseconds": 9.26
+    },
+    {
+      "image": "IMG_8737.jpeg",
+      "rotation": 0,
+      "brightness": 1.1,
+      "contactErrorPixels": 1.4,
+      "objectDirectionErrorDegrees": 2.522,
+      "passed": true,
+      "hostMilliseconds": 9.95
+    },
+    {
+      "image": "IMG_8737.jpeg",
+      "rotation": 90,
+      "brightness": 1.0,
+      "contactErrorPixels": 0.872,
+      "objectDirectionErrorDegrees": 2.522,
+      "passed": true,
+      "hostMilliseconds": 8.89
+    },
+    {
+      "image": "IMG_8737.jpeg",
+      "rotation": 90,
+      "brightness": 0.9,
+      "contactErrorPixels": 0.872,
+      "objectDirectionErrorDegrees": 2.522,
+      "passed": true,
+      "hostMilliseconds": 9.08
+    },
+    {
+      "image": "IMG_8737.jpeg",
+      "rotation": 90,
+      "brightness": 1.1,
+      "contactErrorPixels": 0.872,
+      "objectDirectionErrorDegrees": 2.522,
+      "passed": true,
+      "hostMilliseconds": 10.04
+    },
+    {
+      "image": "IMG_8737.jpeg",
+      "rotation": 180,
+      "brightness": 1.0,
+      "contactErrorPixels": 1.282,
+      "objectDirectionErrorDegrees": 2.522,
+      "passed": true,
+      "hostMilliseconds": 9.04
+    },
+    {
+      "image": "IMG_8737.jpeg",
+      "rotation": 180,
+      "brightness": 0.9,
+      "contactErrorPixels": 1.282,
+      "objectDirectionErrorDegrees": 2.522,
+      "passed": true,
+      "hostMilliseconds": 8.9
+    },
+    {
+      "image": "IMG_8737.jpeg",
+      "rotation": 180,
+      "brightness": 1.1,
+      "contactErrorPixels": 1.282,
+      "objectDirectionErrorDegrees": 2.522,
+      "passed": true,
+      "hostMilliseconds": 9.78
+    },
+    {
+      "image": "IMG_8737.jpeg",
+      "rotation": 270,
+      "brightness": 1.0,
+      "contactErrorPixels": 1.686,
+      "objectDirectionErrorDegrees": 2.522,
+      "passed": true,
+      "hostMilliseconds": 11.13
+    },
+    {
+      "image": "IMG_8737.jpeg",
+      "rotation": 270,
+      "brightness": 0.9,
+      "contactErrorPixels": 1.686,
+      "objectDirectionErrorDegrees": 2.522,
+      "passed": true,
+      "hostMilliseconds": 15.72
+    },
+    {
+      "image": "IMG_8737.jpeg",
+      "rotation": 270,
+      "brightness": 1.1,
+      "contactErrorPixels": 1.686,
+      "objectDirectionErrorDegrees": 2.522,
+      "passed": true,
+      "hostMilliseconds": 17.2
+    },
+    {
+      "image": "IMG_8738.jpeg",
+      "rotation": 0,
+      "brightness": 1.0,
+      "contactErrorPixels": 8.204,
+      "objectDirectionErrorDegrees": null,
+      "passed": false,
+      "hostMilliseconds": 8.83
+    },
+    {
+      "image": "IMG_8738.jpeg",
+      "rotation": 0,
+      "brightness": 0.9,
+      "contactErrorPixels": 8.204,
+      "objectDirectionErrorDegrees": null,
+      "passed": false,
+      "hostMilliseconds": 9.15
+    },
+    {
+      "image": "IMG_8738.jpeg",
+      "rotation": 0,
+      "brightness": 1.1,
+      "contactErrorPixels": 8.079,
+      "objectDirectionErrorDegrees": null,
+      "passed": false,
+      "hostMilliseconds": 9.06
+    },
+    {
+      "image": "IMG_8738.jpeg",
+      "rotation": 90,
+      "brightness": 1.0,
+      "contactErrorPixels": 7.992,
+      "objectDirectionErrorDegrees": null,
+      "passed": false,
+      "hostMilliseconds": 9.37
+    },
+    {
+      "image": "IMG_8738.jpeg",
+      "rotation": 90,
+      "brightness": 0.9,
+      "contactErrorPixels": 7.992,
+      "objectDirectionErrorDegrees": null,
+      "passed": false,
+      "hostMilliseconds": 9.57
+    },
+    {
+      "image": "IMG_8738.jpeg",
+      "rotation": 90,
+      "brightness": 1.1,
+      "contactErrorPixels": 7.888,
+      "objectDirectionErrorDegrees": null,
+      "passed": false,
+      "hostMilliseconds": 11.21
+    },
+    {
+      "image": "IMG_8738.jpeg",
+      "rotation": 180,
+      "brightness": 1.0,
+      "contactErrorPixels": 7.445,
+      "objectDirectionErrorDegrees": null,
+      "passed": false,
+      "hostMilliseconds": 13.79
+    },
+    {
+      "image": "IMG_8738.jpeg",
+      "rotation": 180,
+      "brightness": 0.9,
+      "contactErrorPixels": 7.445,
+      "objectDirectionErrorDegrees": null,
+      "passed": false,
+      "hostMilliseconds": 10.02
+    },
+    {
+      "image": "IMG_8738.jpeg",
+      "rotation": 180,
+      "brightness": 1.1,
+      "contactErrorPixels": 7.333,
+      "objectDirectionErrorDegrees": null,
+      "passed": false,
+      "hostMilliseconds": 21.7
+    },
+    {
+      "image": "IMG_8738.jpeg",
+      "rotation": 270,
+      "brightness": 1.0,
+      "contactErrorPixels": 358.065,
+      "objectDirectionErrorDegrees": null,
+      "passed": false,
+      "hostMilliseconds": 8.49
+    },
+    {
+      "image": "IMG_8738.jpeg",
+      "rotation": 270,
+      "brightness": 0.9,
+      "contactErrorPixels": 358.065,
+      "objectDirectionErrorDegrees": null,
+      "passed": false,
+      "hostMilliseconds": 7.71
+    },
+    {
+      "image": "IMG_8738.jpeg",
+      "rotation": 270,
+      "brightness": 1.1,
+      "contactErrorPixels": 7.538,
+      "objectDirectionErrorDegrees": null,
+      "passed": false,
+      "hostMilliseconds": 8.62
+    }
+  ]
+}

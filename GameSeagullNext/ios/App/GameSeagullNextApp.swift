@@ -9,7 +9,8 @@ import ReplayKit
                 ScrollView {
                     VStack(alignment: .leading, spacing: 18) {
                         Text("Seagull Next").font(.largeTitle.bold())
-                        Text("See your actual table with predicted paths as you aim. Keep the floating window clear of balls and pockets.").foregroundStyle(.secondary)
+                        Text("0.2.0 · Game-guide tracking").font(.caption).foregroundStyle(.secondary)
+                        Text("Extends the game’s visible aiming guides on your actual table. Keep the floating window clear of balls and pockets.").foregroundStyle(.secondary)
                         LivePreview(controller: live).frame(height: 185).background(.black).clipShape(RoundedRectangle(cornerRadius: 16))
                         Text(live.status).font(.callout).accessibilityLabel("Status: \(live.status)")
                         Button(live.running ? "Stop receiver" : "1. Start receiver") { live.running ? live.stop() : live.start() }.buttonStyle(.borderedProminent)
@@ -30,9 +31,9 @@ import ReplayKit
                             Text("Current aim").tag(false)
                             Text("Suggested shot").tag(true)
                         }.pickerStyle(.segmented)
-                        Text("Current aim follows your cue. White = cue path; cyan = struck ball; orange = cue after contact.").font(.footnote).foregroundStyle(.secondary)
+                        Text("Current aim follows the game’s aiming circle. White = cue; cyan = object-ball guide; orange = cue after contact. Gray dashes are an estimated bank, not a measured rebound.").font(.footnote).foregroundStyle(.secondary)
                         Toggle("Rotate preview 180°", isOn: $live.flipPreview)
-                        Text("Suggested mode: green circles mark the ball and pocket. Aim the cue-ball center through the yellow circle. If no clear suggestion exists, use Current aim.").font(.footnote).foregroundStyle(.secondary)
+                        Text("Suggested mode: green circles mark the ball and pocket. Aim the cue-ball center through the yellow circle. The app checks whether the game’s outgoing guide aligns with the selected pocket. Precision shots are labelled and need fine adjustment; paths that clip the modeled jaws are withheld. If none qualify, use Current aim.").font(.footnote).foregroundStyle(.secondary)
                         Toggle("Experimental banks and combinations", isOn: $live.config.advanced)
                         Toggle("Bright guidelines", isOn: $live.brightLines)
                         Picker("My group", selection: $live.config.group) { Text("Open / unknown").tag(0); Text("Solids").tag(2); Text("Stripes").tag(3) }

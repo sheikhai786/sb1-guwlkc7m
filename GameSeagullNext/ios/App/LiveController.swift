@@ -156,7 +156,11 @@ final class LiveController: NSObject, ObservableObject, AVPictureInPictureSample
                                   width: rect[2]*transform.scale, height: rect[3]*transform.scale))
             c.restoreGState()
             if guide {
-                let lines = assisted ? (suggestion?.lines ?? []) : (frame.prediction ?? [])
+                // Keep the observed cue and object guide visible while adjusting a
+                // suggestion. Otherwise the green candidate appears unrelated
+                // to what the player is actually doing with the cue.
+                let observed = (frame.prediction ?? []).filter { $0.role == 0 || $0.role == 1 }
+                let lines = assisted ? (suggestion == nil ? [] : (suggestion!.lines + observed)) : (frame.prediction ?? [])
                 var counts: [Int:Int] = [:]
                 for line in lines where line.a.count == 2 && line.b.count == 2 {
                     let count = counts[line.role, default: 0]
@@ -168,9 +172,9 @@ final class LiveController: NSObject, ObservableObject, AVPictureInPictureSample
                         let dx=b.x-a.x, dy=b.y-a.y, length=hypot(dx,dy)
                         if length > 65 { b = CGPoint(x: a.x+dx*65/length, y: a.y+dy*65/length) }
                     }
-                    let colors: [UIColor] = [.white, .cyan, .systemOrange, .systemGreen]
-                    let color = colors[max(0,min(3,line.role))]
-                    c.setLineDash(phase: 0, lengths: line.role == 2 ? [5,4] : [])
+                    let colors: [UIColor] = [.white, .cyan, .systemOrange, .systemGreen, .lightGray]
+                    let color = colors[max(0,min(4,line.role))]
+                    c.setLineDash(phase: 0, lengths: (line.role == 2 || line.role == 4) ? [5,4] : [])
                     c.setLineCap(.round)
                     for (width, ink) in [(CGFloat(5),UIColor.black.withAlphaComponent(0.65)),(CGFloat(brightLines ? 2.5 : 1.8),color)] {
                         ink.setStroke(); c.setLineWidth(width)
@@ -211,15 +215,23 @@ final class LiveController: NSObject, ObservableObject, AVPictureInPictureSample
             if !guide { message = "Tracking paused · predictions hidden" }
             else if assisted {
                 if let shot=suggestion {
-                    if let angle=alignmentDegrees(frame:frame,shot:shot) {
-                        message = abs(angle)<0.35 ? "Aim close · estimated, not a guaranteed pot" : String(format:"Adjust cue %.1f° %@ · aim through yellow circle",abs(angle),angle>0 ? "clockwise" : "counterclockwise")
-                    } else { message = "Aim cue through yellow circle · green marks target" }
-                } else { message = "No clear suggestion · switch to Current aim" }
+                    if guideMatchesSuggestion(frame: frame, shot: shot) {
+                        message = "Game guide aligns with pocket · power still matters"
+                    } else if let angle=alignmentDegrees(frame:frame,shot:shot), abs(angle)>0.35 {
+                        message = String(format:"Turn cue %.1f° %@ · yellow circle is the aim point",abs(angle),angle>0 ? "clockwise" : "counterclockwise")
+                    } else { message = "Fine-adjust · cyan path must reach green pocket" }
+                } else { message = "No clear candidate · use Current aim" }
             }
-            else if frame.prediction?.isEmpty ?? true { message = "Aim line not detected · move the cue slowly" }
+            else if frame.prediction?.isEmpty ?? true { message = "Waiting for the game's aiming circle" }
+            else if (frame.guideRail ?? -1) >= 0 { message = "White: game guide   Dashed: estimated bank" }
+            else if frame.objectObserved != true { message = "Contact found · outgoing guide not readable" }
             else { message = "White: cue   Cyan: hit ball   Orange: cue after hit" }
             text(message, y: 302, size: 18, color: guide ? .white : .systemOrange)
-            text(frame.scratch == true && !assisted ? "Possible scratch · approximate, no spin" : "Approximate · spin and power are not measured", y: 332, size: 14, color: .lightGray)
+            let note: String
+            if assisted, let suggestion = suggestion {
+                note = suggestion.stableGeometry == true ? "White: current cue · cyan: actual object guide · green: candidate" : "Precision shot · confirm cyan path · spin and power unmeasured"
+            } else { note = frame.scratch == true ? "Possible scratch · approximate, no spin" : "Approximate · spin and power are not measured" }
+            text(note, y: 332, size: 14, color: .lightGray)
         }
     }
     func pictureInPictureController(_ pictureInPictureController: AVPictureInPictureController, setPlaying playing: Bool) { paused = !playing }

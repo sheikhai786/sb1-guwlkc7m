@@ -3,12 +3,13 @@ struct BallView: Decodable { let p: [Double]; let r: Double; let kind: Int }
 struct LineView: Decodable { let a: [Double]; let b: [Double]; let role: Int }
 struct ShotView: Decodable {
     let type: String; let score: Double; let effort: Double; let scratch: Bool; let lines: [LineView]
-    let ball: Int?; let pocket: Int?
+    let ball: Int?; let pocket: Int?; let aimTolerance: Double?; let stableGeometry: Bool?
 }
 // A suggestion is an uncalibrated candidate, never a guaranteed pocket. Suppress
 // low-ranked or scratch-prone candidates instead of always displaying something.
 func displaySuggestion(_ frame: Frame, advanced: Bool) -> ShotView? {
-    frame.shots?.first { !$0.scratch && $0.score >= 40 && (advanced || $0.type == "direct") }
+    guard frame.valid, (frame.guideConfidence ?? 0) >= 0.62, (frame.railConfidence ?? 0) > 0.7 else { return nil }
+    return frame.shots?.first { !$0.scratch && $0.score >= 40 && (advanced || $0.type == "direct") }
 }
 func alignmentDegrees(frame: Frame, shot: ShotView) -> Double? {
     guard let actual=frame.prediction?.first, let proposed=shot.lines.first,
@@ -16,6 +17,15 @@ func alignmentDegrees(frame: Frame, shot: ShotView) -> Double? {
     let a=atan2(actual.b[1]-actual.a[1],actual.b[0]-actual.a[0])
     let b=atan2(proposed.b[1]-proposed.a[1],proposed.b[0]-proposed.a[0])
     return atan2(sin(b-a),cos(b-a))*180/Double.pi
+}
+// Cue-angle proximity alone does not prove the intended object will go toward
+// the pocket. Confirm the target identity AND the traced game-drawn departure.
+func guideMatchesSuggestion(frame: Frame, shot: ShotView) -> Bool {
+    guard shot.type == "direct", frame.valid, (frame.guideConfidence ?? 0) >= 0.62,
+          (frame.railConfidence ?? 0) > 0.7, frame.objectObserved == true,
+          let ball = shot.ball, let pocket = shot.pocket,
+          ball >= 0, pocket >= 0, frame.guideBall == ball, frame.objectPocket == pocket else { return false }
+    return true
 }
 struct Frame: Decodable {
     let valid: Bool
@@ -30,6 +40,12 @@ struct Frame: Decodable {
     let aimConfidence: Double?
     let scratch: Bool?
     let firstBall: Int?
+    let guideConfidence: Double?
+    let railConfidence: Double?
+    let guideBall: Int?
+    let guideRail: Int?
+    let objectObserved: Bool?
+    let objectPocket: Int?
     let tableJPEG: String?
     let photoRect: [Double]?
 }
@@ -59,7 +75,7 @@ struct LivePresentation {
                 guard ball.p.count == 2, let index = remaining.indices.min(by: {
                     distance(ball, remaining[$0]) < distance(ball, remaining[$1])
                 }), distance(ball, remaining[index]) < max(1.5, ball.r * 0.5),
-                ball.kind == remaining[index].kind else { consistent = false; break }
+                (ball.kind == 1) == (remaining[index].kind == 1) else { consistent = false; break }
                 remaining.remove(at: index)
             }
         }

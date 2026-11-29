@@ -64,6 +64,29 @@ int main(){
  s.balls[1].kind=eight;check(optimize(s).empty(),"eight ball withheld by default");
  o.group=unknown;o.eightAllowed=true;check(!optimize(s,o).empty(),"eight ball explicit eligibility");
  s.valid=false;check(predict(s,{1,0}).lines.empty()&&optimize(s).empty(),"invalid detection suppresses recommendations");
+ // Finite cushion faces leave actual pocket gaps and stop at rounded jaws.
+ State gap=scene();gap.table.rails={{{20,0},{180,0}},{{20,400},{180,400}},{{0,20},{0,180}},{{0,220},{0,380}},{{200,20},{200,180}},{{200,220},{200,380}}};
+ gap.balls={{{100,200},5,cue,1}};
+ auto through=predict(gap,{1,0},2);
+ check(through.scratch&&through.lines.size()==1,"open side mouth admits cue without phantom rail rebound");
+ gap.balls[0].p={100,170};auto face=predict(gap,{1,0},1);
+ check(!face.scratch&&std::abs(face.lines[0].b.x-195)<1e-6,"measured solid cushion stops finite-radius ball");
+ gap.balls[0].p={100,100};auto jaw=predict(gap,unit(V{100,85}),3);
+ check(!jaw.scratch&&jaw.lines.size()==1&&jaw.lines[0].b.x<200,"rounded jaw collision stops rather than inventing a bank");
+ gap.balls={{{80,140},5,cue,1},{{140,170},5,solid,1}};
+ Options directOnly;directOnly.banks=false;directOnly.combinations=false;
+ auto robust=optimize(gap,directOnly);bool forgiving=false;
+ for(const auto& shot:robust)if(shot.pocket==3)forgiving=shot.aimTolerance>=.2&&shot.stableGeometry;
+ check(forgiving,"clear side-pocket recommendation survives center and aim uncertainty");
+ State obstructed=gap;obstructed.table.rails.push_back({{200,180},{200,220}});
+ bool phantom=false;for(auto sh:optimize(obstructed,directOnly))phantom|=sh.pocket==3;
+ check(!phantom,"closing pocket mouth removes recommendation through solid rail");
+ State anchored=scene();anchored.guide.contact={100,190};anchored.guide.radius=5;anchored.guide.confidence=.9;anchored.guide.ball=1;
+ check(predictObserved(anchored).lines.size()==1,"missing outgoing stub cannot produce invented object motion");
+ anchored.guide.objectObserved=true;anchored.guide.objectDirection=unit(V{1,-1});
+ auto observed=predictObserved(anchored);auto measured=unit(observed.lines[1].b-observed.lines[1].a);
+ check(observed.firstBall==1&&dot(measured,anchored.guide.objectDirection)>.999,"current aim extends observed stub instead of ideal collision normal");
+ anchored.guide.confidence=.5;check(predictObserved(anchored).lines.empty(),"weak observed contact suppresses current-aim predictions");
  Table dynTable{0,0,1000,1000,{},10};Dynamics dyn;dyn.deceleration=0;dyn.ballRestitution=1;dyn.railRestitution=1;
  std::vector<Motion> bodies{{{{100,500},5,cue,1},{100,0},false},{{{150,500},5,solid,1},{0,0},false}};
  advance(bodies,dynTable,.5,dyn);check(length(bodies[0].velocity)<1e-7&&std::abs(bodies[1].velocity.x-100)<1e-7,"equal mass collision transfers velocity");
@@ -81,6 +104,16 @@ int main(){
  int cueCount=0;for(auto b:v.balls)cueCount+=b.kind==cue;check(cueCount==1,"unique white cue classified");
  std::ofstream("artifacts/synthetic-state.json")<<json(v);
  std::ofstream ppm("artifacts/synthetic-frame.ppm",std::ios::binary);ppm<<"P6\n"<<f.w<<' '<<f.h<<"\n255\n";for(int y=0;y<f.h;++y)for(int x=0;x<f.w;++x){auto i=y*f.stride+x*4;char rgb[3]={(char)f.p[i+2],(char)f.p[i+1],(char)f.p[i]};ppm.write(rgb,3);}ppm.close();
+ // A synthetic game-style hollow contact circle with a connected cue line
+ // and an object departure stub exercises guide recognition in CI.
+ Fixture guideFixture;guideFixture.circle({155,420},7,245,245,245);guideFixture.circle({155,236},7,220,35,40);
+ guideFixture.rect(154,256,157,412,245,245,245);
+ guideFixture.circle({155,250},7,245,245,245);guideFixture.circle({155,250},5,28,125,112);
+ guideFixture.rect(154,201,157,227,245,245,245);
+ auto guideState=guideFixture.detect();
+ check(guideState.valid&&guideState.guide.confidence>=.62&&length(guideState.guide.contact-V{155,250})<1.5,"recognize connected hollow game contact circle");
+ check(guideState.guide.objectObserved&&guideState.guide.objectDirection.y<-.98,"recognize game-drawn outgoing object stub");
+ check(predictObserved(v).lines.empty(),"white line without an observed contact ring does not invent a prediction");
  Fixture ring=f;ring.circle({220,410},7,245,245,245);ring.circle({220,410},5,28,125,112);
  check(ring.detect().balls.size()==3,"hollow aiming ring is not an object ball");
  // Simulate the dark status/diagram PiP hiding a corner and interior balls.

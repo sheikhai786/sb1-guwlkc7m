@@ -43,7 +43,7 @@ State detectBGRA(const uint8_t*p,int w,int h,int stride){
  RGB base{};for(int id:table->ids){auto c=im.at(id%w,id/w);base.r+=c.r;base.g+=c.g;base.b+=c.b;}
  int n=(int)table->ids.size();base.r/=n;base.g/=n;base.b/=n;
  std::fill(mask.begin(),mask.end(),0);
- for(int y=table->t+2;y<table->b-1;++y)for(int x=table->l+2;x<table->r-1;++x){auto c=im.at(x,y);int dist=std::abs(c.r-base.r)+std::abs(c.g-base.g)+std::abs(c.b-base.b);mask[y*w+x]=dist>85;}
+ for(int y=table->t+2;y<table->b-1;++y)for(int x=table->l+2;x<table->r-1;++x){auto c=im.at(x,y);int dist=int((std::abs(c.r-base.r)+std::abs(c.g-base.g)+std::abs(c.b-base.b))*120./std::clamp(base.g,70,180));mask[y*w+x]=dist>85;}
  // Opening separates thin guidelines from ball silhouettes before connected components.
  std::vector<uint8_t> eroded(w*h),opened(w*h);
  for(int y=1;y<h-1;++y)for(int x=1;x<w-1;++x){bool all=true;for(int dy=-1;dy<=1;++dy)for(int dx=-1;dx<=1;++dx)all=all&&mask[(y+dy)*w+x+dx];eroded[y*w+x]=all;}
@@ -63,7 +63,7 @@ State detectBGRA(const uint8_t*p,int w,int h,int stride){
  // Components alone cannot split those shapes. The search is bounded at the 640 px capture size.
  struct Candidate{V p;double r,score;};std::vector<Candidate> candidates;
  constexpr int rings=24;V directions[rings];for(int k=0;k<rings;++k){double a=k*6.283185307179586/rings;directions[k]={std::cos(a),std::sin(a)};}
- auto difference=[&](RGB c){return std::abs(c.r-base.r)+std::abs(c.g-base.g)+std::abs(c.b-base.b);};
+ auto difference=[&](RGB c){return int((std::abs(c.r-base.r)+std::abs(c.g-base.g)+std::abs(c.b-base.b))*120./std::clamp(base.g,70,180));};
  for(int y=table->t+int(nominal);y<table->b-nominal;y+=2)for(int x=table->l+int(nominal);x<table->r-nominal;x+=2){
   if(difference(im.at(x,y))<45)continue;
   for(double factor:{.85,1.0,1.15}){double rad=nominal*factor;int edge=0,inside=0,outside=0,bins[8]={},k=0;double strength=0;
@@ -111,6 +111,60 @@ State detectBGRA(const uint8_t*p,int w,int h,int stride){
  int cueCount=0,ci=-1;for(int i=0;i<(int)s.balls.size();++i)if(s.balls[i].kind==cue){++cueCount;ci=i;}
  if(cueCount!=1){s.reason="Cue ball ambiguous";return s;}
  if(t.pockets.size()!=6){s.reason="Six pockets not verified";return s;}
+ // Green cushion trim is not the playing boundary. Its cross-section has a
+ // bright bevel followed by a dark seam. Use robust edge profiles, away from
+ // pocket mouths; accept only four supported valleys, otherwise do not guess.
+ auto seam=[&](int side){
+  std::vector<double> profile;int depth=int(nominal*2.8);
+  for(int step=1;step<=depth;++step){std::vector<int> samples;
+   for(int i=20;i<=80;++i){if(i>44&&i<56)continue;
+    double f=i/100.;int x=side<2?int(side==0?t.left+step:t.right-step):int(t.left+tw*f);
+    int y=side<2?int(t.top+th*f):int(side==2?t.top+step:t.bottom-step);
+    auto c=im.at(x,y);if(felt(c))samples.push_back(c.g);
+   }
+   if(samples.size()<20)profile.push_back(255);else{std::sort(samples.begin(),samples.end());profile.push_back(samples[samples.size()/2]);}
+  }
+  int best=-1;double drop=8;
+  for(int i=2;i+2<int(profile.size());++i){double strength=std::min(profile[i-2],profile[i+2])-profile[i];
+   if(strength>drop){drop=strength;best=i+1;}
+  }
+  return best;
+ };
+ const double outerWalls[4]={t.left,t.right,t.top,t.bottom};
+ int left=seam(0),right=seam(1),top=seam(2),bottom=seam(3);
+ if(left>0&&right>0&&top>0&&bottom>0){t.left+=left;t.right-=right;t.top+=top;t.bottom-=bottom;s.railConfidence=.8;}
+ if(s.railConfidence>.7){
+  int faces=0;
+  for(int side=0;side<4;++side){
+   double lo=side<2?t.top:t.left,hi=side<2?t.bottom:t.right;
+   double wall=side==0?t.left:side==1?t.right:side==2?t.top:t.bottom;
+   // The mouth interrupts the raised bevel, while flat green cloth can
+   // continue underneath it at the inner seam. Sample the bevel for gaps,
+   // then place finite collision faces on the independently measured seam.
+   double probe=outerWalls[side]+(wall-outerWalls[side])*.4;
+   int start=-1,faceCount=0;
+   for(int k=int(lo);k<=int(hi)+1;++k){
+    int x=side<2?int(std::round(probe)):k,y=side<2?k:int(std::round(probe));
+    bool green=k<=hi&&felt(im.at(x,y));
+    if(green&&start<0)start=k;
+    if(!green&&start>=0){if(k-start>r*4){
+      V a=side<2?V{wall,double(start)}:V{double(start),wall};
+      V b=side<2?V{wall,double(k-1)}:V{double(k-1),wall};
+      t.rails.push_back({a,b});++faceCount;
+     }start=-1;
+    }
+   }
+   if(faceCount>0)++faces;
+  }
+  if(faces!=4){t.rails.clear();s.railConfidence=0;}
+ }
+ // Remove circular cue-stick/rail fragments admitted by the outer felt box.
+ // A ball center must lie inside the measured inner cushion boundary.
+ if(s.railConfidence>.7){
+  s.balls.erase(std::remove_if(s.balls.begin(),s.balls.end(),[&](const Ball& b){return !t.inside(b.p,b.r*.65);}),s.balls.end());
+  ci=-1;for(int i=0;i<int(s.balls.size());++i)if(s.balls[i].kind==cue)ci=i;
+  if(ci<0){s.reason="Cue ball outside playing surface";return s;}
+ }
  s.valid=true;s.confidence=.65;s.reason="Approximate geometry; uncalibrated";
  // Look for the existing thin white guide starting beyond the cue ball. Never substitute a recommendation for observed aim.
  V cp=s.balls[ci].p;double best=0,runner=0;int bestAngle=0;
@@ -141,6 +195,7 @@ State detectBGRA(const uint8_t*p,int w,int h,int stride){
   }
   double a=refined*3.141592653589793/180;s.aim={std::cos(a),std::sin(a)};s.aimConfidence=best;
  }
+ observeGuide(s,p,w,h,stride);
  return s;
 }
 }

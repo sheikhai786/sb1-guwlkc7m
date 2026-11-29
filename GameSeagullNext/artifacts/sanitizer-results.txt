@@ -17,10 +17,21 @@ PASS: clear path accepted
 PASS: rank direct and bank candidates
 PASS: bank solution generated
 PASS: shot ranking descending
+PASS: reported shallow corner shot rejected: cushion occurs before pocket
+PASS: straight middle-pocket entry remains available
+PASS: recommended final paths cannot pass through a cushion
 PASS: group filter excludes solids
 PASS: eight ball withheld by default
 PASS: eight ball explicit eligibility
 PASS: invalid detection suppresses recommendations
+PASS: open side mouth admits cue without phantom rail rebound
+PASS: measured solid cushion stops finite-radius ball
+PASS: rounded jaw collision stops rather than inventing a bank
+PASS: clear side-pocket recommendation survives center and aim uncertainty
+PASS: closing pocket mouth removes recommendation through solid rail
+PASS: missing outgoing stub cannot produce invented object motion
+PASS: current aim extends observed stub instead of ideal collision normal
+PASS: weak observed contact suppresses current-aim predictions
 PASS: equal mass collision transfers velocity
 PASS: elastic kinetic energy conserved
 PASS: adaptive time step prevents fast-ball tunneling
@@ -32,10 +43,18 @@ PASS: three balls detected with connected guideline removed
 PASS: six dark pockets verified
 PASS: observed cue direction from white guideline
 PASS: unique white cue classified
+PASS: recognize connected hollow game contact circle
+PASS: recognize game-drawn outgoing object stub
+PASS: white line without an observed contact ring does not invent a prediction
+PASS: hollow aiming ring is not an object ball
+PASS: large PiP obstruction rejected before pocket inference
+PASS: small corner PiP cannot impersonate a pocket
+PASS: compact PiP outside table preserves detection
+PASS: black ball with large white number spot stays ineligible by default
 PASS: ambiguous cue fails closed
 PASS: empty table fails closed
 PASS: black frame rejected
 PASS: null input rejected
 PASS: invalid row stride rejected
 PASS: missing pocket fails closed
-RESULT: 40 checks passed. Synthetic 320x600 analysis mean 52.8605 ms (host only).
+RESULT: 59 checks passed. Synthetic 320x600 analysis mean 77.0608 ms (host only).

@@ -1,15 +1,15 @@
 # GameSeagull Next — engineering prototype
 
-**This prototype has compiled successfully on GitHub. The IPA is unsigned and has not been installed or device-verified. No purchase is needed or recommended at this stage.**
+**The app compiles on GitHub and earlier releases have been installed by the user through AltStore. Version 0.2.0 changes live aim to extend the game’s observed contact/outgoing guides; device shot accuracy is still unverified. No purchase is required.**
 
 The original goal was a $0, no-jailbreak, iPhone-only live GamePigeon aiming overlay. No verified route satisfying all those conditions was found. Ordinary signing cannot give a separate app the ability to draw transparent, table-aligned lines inside the installed GamePigeon extension.
 
-This project implements the closest plausible independent native alternative: a user-started ReplayKit broadcast extension analyzes screen frames on the iPhone and sends detected geometry to a companion app that renders a continuously updated miniature table in Picture in Picture. **The capture/PiP/background combination is an unverified hypothesis until a signed build runs on a physical iPhone.** It does not place lines directly on the real game or automate taps.
+This project implements the closest plausible independent native alternative: a user-started ReplayKit broadcast extension analyzes screen frames on the iPhone and sends detected geometry to a companion app that renders a cropped image of the actual table with guidance in Picture in Picture. The user’s screenshots demonstrate basic live capture/PiP operation, while also documenting accuracy and stability problems addressed in subsequent revisions. It does not place lines directly on the real game or automate taps.
 
 ## What exists
 
 - C++17 ball/table/pocket detector and white-guideline direction estimator, shared with the iOS extension.
-- Collision geometry, post-impact cue/object directions, up to three rail bounces, scratch warnings, direct/bank/combination candidate ranking and manual solids/stripes selection.
+- Observed first-contact and outgoing guides, finite cushion/pocket-jaw geometry, a separately labelled estimated bank continuation, scratch warnings and candidate-shot ranking. Experimental banks/combinations default off.
 - Separate time-stepped simulation with friction, restitution, ball collisions and pockets. This is tested but is not used to manufacture uncalibrated game-power percentages in the live UI.
 - SwiftUI controls, ReplayKit sample handler, bounded frame processing, orientation handling, loopback transport, sample-buffer PiP renderer and stale-frame suppression while the renderer is running.
 - Ordinary Xcode project, Info.plists, privacy manifests, project generator and an unsigned iOS build script.
@@ -18,7 +18,7 @@ This project implements the closest plausible independent native alternative: a 
 
 ## What was actually verified
 
-The C++ core compiled and ran on Linux. The verification report in `docs/VERIFICATION.md` contains the exact outcomes. The iOS app and extension compiled and linked for arm64 in [GitHub Actions run 1](https://github.com/sheikhai786/sb1-guwlkc7m/actions/runs/44252042969). Signing, installation, and iOS 26.4.2 live operation remain untested.
+The C++ core compiled and ran on Linux. The verification report in `docs/VERIFICATION.md` contains the exact outcomes. The iOS app and extension compiled and linked for arm64 in [GitHub Actions run 1](https://github.com/sheikhai786/sb1-guwlkc7m/actions/runs/44252042969). Earlier versions were installed and used by the user; this does not validate this revision or shot outcomes. See the current verification report for the 48-case still-image guide evaluation.
 
 ## Where to start
 

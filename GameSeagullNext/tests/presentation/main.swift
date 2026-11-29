@@ -3,9 +3,9 @@ var count = 0
 func check(_ condition: Bool, _ name: String) {
     precondition(condition, name); count += 1; print("PASS: \(name)")
 }
-func frame(_ t: Double, _ valid: Bool = true, _ x: Double = 100, _ reason: String = "Approximate geometry; uncalibrated") -> Frame {
+func frame(_ t: Double, _ valid: Bool = true, _ x: Double = 100, _ reason: String = "Approximate geometry; uncalibrated", _ kind: Int = 2) -> Frame {
     let json = """
-    {"valid":\(valid),"reason":"\(reason)","table":[0,0,200,400],"balls":[{"p":[\(x),300],"r":5,"kind":1},{"p":[100,150],"r":5,"kind":2}],"capturedAt":\(t),"shots":[],"prediction":[]}
+    {"valid":\(valid),"reason":"\(reason)","table":[0,0,200,400],"balls":[{"p":[\(x),300],"r":5,"kind":1},{"p":[100,150],"r":5,"kind":\(kind)}],"capturedAt":\(t),"shots":[],"prediction":[]}
     """
     return try! JSONDecoder().decode(Frame.self, from: Data(json.utf8))
 }
@@ -42,7 +42,7 @@ check(abs(portrait.point([150,300])[0]-320)<0.001 && abs(portrait.point([150,300
 print("TOTAL: \(count) presentation and mapping checks passed")
 func recommendationFrame(score: Double = 80, scratch: Bool = false, type: String = "direct") -> Frame {
     let json = """
-    {"valid":true,"reason":"fixture","prediction":[{"a":[0,0],"b":[10,0],"role":0}],"shots":[{"type":"\(type)","score":\(score),"effort":1,"scratch":\(scratch),"ball":1,"pocket":0,"lines":[{"a":[0,0],"b":[10,-10],"role":3}]}]}
+    {"valid":true,"reason":"fixture","guideConfidence":0.9,"railConfidence":0.8,"objectObserved":true,"guideBall":1,"objectPocket":0,"prediction":[{"a":[0,0],"b":[10,0],"role":0}],"shots":[{"type":"\(type)","score":\(score),"effort":1,"scratch":\(scratch),"ball":1,"pocket":0,"lines":[{"a":[0,0],"b":[10,-10],"role":3}]}]}
     """
     return try! JSONDecoder().decode(Frame.self,from:Data(json.utf8))
 }
@@ -54,3 +54,25 @@ check(displaySuggestion(recommendationFrame(type:"bank"),advanced:false) == nil,
 check(displaySuggestion(recommendationFrame(type:"bank"),advanced:true) != nil,"banks require explicit advanced setting")
 check(abs(alignmentDegrees(frame:suggested,shot:suggested.shots![0])! + 45) < 0.001,"alignment compares actual cue direction with proposed direction")
 print("TOTAL: \(count) presentation, mapping and suggestion checks passed")
+
+check(guideMatchesSuggestion(frame:suggested,shot:suggested.shots![0]),"matching game departure reaches selected pocket")
+func altered(_ old: Frame, _ values: [String:Any]) -> Frame {
+    var object: [String:Any] = ["valid":true,"reason":"fixture","guideConfidence":0.9,"railConfidence":0.8,"objectObserved":true,"guideBall":1,"objectPocket":0]
+    for (key,value) in values { object[key]=value }
+    return try! JSONDecoder().decode(Frame.self,from:JSONSerialization.data(withJSONObject:object))
+}
+check(!guideMatchesSuggestion(frame:altered(suggested,["objectPocket":-1]),shot:suggested.shots![0]),"aim proximity cannot confirm an outgoing path that misses")
+check(!guideMatchesSuggestion(frame:altered(suggested,["guideBall":2]),shot:suggested.shots![0]),"hitting another object cannot confirm the selected shot")
+check(!guideMatchesSuggestion(frame:altered(suggested,["objectObserved":false]),shot:suggested.shots![0]),"missing outgoing stub cannot confirm alignment")
+check(!guideMatchesSuggestion(frame:altered(suggested,["guideConfidence":0.4]),shot:suggested.shots![0]),"weak game-guide detection cannot confirm alignment")
+check(!guideMatchesSuggestion(frame:altered(suggested,["railConfidence":0]),shot:suggested.shots![0]),"unmeasured cushion geometry cannot confirm a pot path")
+check(!guideMatchesSuggestion(frame:suggested,shot:recommendationFrame(type:"bank").shots![0]),"experimental bank cannot be labelled aligned from a direct guide")
+check(displaySuggestion(altered(suggested,["railConfidence":0]),advanced:false)==nil,"unmeasured boundaries suppress suggestions")
+print("TOTAL: \(count) presentation, mapping and guide alignment checks passed")
+
+var changingColor=LivePresentation()
+changingColor.ingest(frame(20,true,100,"fixture",2))
+changingColor.ingest(frame(20.125,true,100,"fixture",3))
+changingColor.ingest(frame(20.25,true,100,"fixture",2))
+check(changingColor.canGuide(at:20.25),"solid/stripe color flicker cannot blank an otherwise stationary current aim")
+print("TOTAL: \(count) presentation checks passed")
