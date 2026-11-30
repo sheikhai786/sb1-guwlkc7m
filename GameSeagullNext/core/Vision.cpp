@@ -162,7 +162,20 @@ State detectBGRA(const uint8_t*p,int w,int h,int stride){
  }
  t.pocketRadius=r*1.65;
  int cueCount=0,ci=-1;for(int i=0;i<(int)s.balls.size();++i)if(s.balls[i].kind==cue){++cueCount;ci=i;}
- if(cueCount>1){
+ if(cueCount==0){
+  // Conservative recovery: bright disk core AND a unique connected game guide.
+  // A scene-wide radius estimate may include cloth at the cue's perimeter.
+  for(auto& b:s.balls){int white=0,total=0;
+   for(int y=int(b.p.y-b.r*.55);y<=b.p.y+b.r*.55;++y)for(int x=int(b.p.x-b.r*.55);x<=b.p.x+b.r*.55;++x){
+    if(length(V{double(x),double(y)}-b.p)>b.r*.55)continue;
+    auto c=im.at(x,y);white+=std::min({c.r,c.g,c.b})>190&&std::max({c.r,c.g,c.b})-std::min({c.r,c.g,c.b})<35;++total;
+   }
+   if(total>0&&double(white)/total>.95)b.kind=cue;
+  }
+  // All promoted candidates must pass the connected-guide check below.
+  cueCount=-1;
+ }
+ if(cueCount>1||cueCount==-1){
   // A mostly white stripe can resemble the cue at capture resolution. Require
   // a connected observed guide for exactly one candidate; never choose by brightness alone.
   int connected=0,selected=-1;

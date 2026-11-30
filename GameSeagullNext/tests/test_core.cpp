@@ -115,6 +115,11 @@ int main(){
  guideFixture.circle({155,250},7,245,245,245);guideFixture.circle({155,250},5,28,125,112);
  guideFixture.rect(154,201,157,227,245,245,245);
  auto guideState=guideFixture.detect();
+ Fixture smallCue=guideFixture;smallCue.circle({155,420},7,28,125,112);smallCue.circle({155,420},5,245,245,245);
+ auto recovered=smallCue.detect();
+ check(recovered.valid&&recovered.guide.confidence>=.62,"small bright cue recovered only with a connected contact guide");
+ smallCue.rect(152,260,159,410,28,125,112);
+ check(!smallCue.detect().valid,"small ambiguous cue without connected guide stays rejected");
  Fixture whiteStripe=guideFixture;whiteStripe.circle({230,400},7,245,245,245);
  auto resolved=whiteStripe.detect();int cues=0;for(auto b:resolved.balls)cues+=b.kind==cue;
  check(resolved.valid&&cues==1&&resolved.guide.confidence>=.62,"unique connected guide resolves white stripe cue ambiguity");
