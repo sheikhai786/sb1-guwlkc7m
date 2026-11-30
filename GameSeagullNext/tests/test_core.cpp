@@ -115,6 +115,9 @@ int main(){
  guideFixture.circle({155,250},7,245,245,245);guideFixture.circle({155,250},5,28,125,112);
  guideFixture.rect(154,201,157,227,245,245,245);
  auto guideState=guideFixture.detect();
+ Fixture whiteStripe=guideFixture;whiteStripe.circle({230,400},7,245,245,245);
+ auto resolved=whiteStripe.detect();int cues=0;for(auto b:resolved.balls)cues+=b.kind==cue;
+ check(resolved.valid&&cues==1&&resolved.guide.confidence>=.62,"unique connected guide resolves white stripe cue ambiguity");
  check(guideState.valid&&guideState.guide.confidence>=.62&&length(guideState.guide.contact-V{155,250})<1.5,"recognize connected hollow game contact circle");
  check(guideState.guide.objectObserved&&guideState.guide.objectDirection.y<-.98,"recognize game-drawn outgoing object stub");
  check(predictObserved(v).lines.empty(),"white line without an observed contact ring does not invent a prediction");

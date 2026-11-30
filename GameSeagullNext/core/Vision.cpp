@@ -162,6 +162,18 @@ State detectBGRA(const uint8_t*p,int w,int h,int stride){
  }
  t.pocketRadius=r*1.65;
  int cueCount=0,ci=-1;for(int i=0;i<(int)s.balls.size();++i)if(s.balls[i].kind==cue){++cueCount;ci=i;}
+ if(cueCount>1){
+  // A mostly white stripe can resemble the cue at capture resolution. Require
+  // a connected observed guide for exactly one candidate; never choose by brightness alone.
+  int connected=0,selected=-1;
+  for(int candidate=0;candidate<int(s.balls.size());++candidate)if(s.balls[candidate].kind==cue){
+   State probe=s;probe.valid=true;
+   for(int j=0;j<int(probe.balls.size());++j)if(j!=candidate&&probe.balls[j].kind==cue)probe.balls[j].kind=stripe;
+   observeGuide(probe,p,w,h,stride);
+   if(probe.guide.confidence>=.62){++connected;selected=candidate;}
+  }
+  if(connected==1){for(int j=0;j<int(s.balls.size());++j)if(j!=selected&&s.balls[j].kind==cue)s.balls[j].kind=stripe;ci=selected;cueCount=1;}
+ }
  if(cueCount!=1){s.reason="Cue ball ambiguous";return s;}
  if(t.pockets.size()!=6){s.reason="Six pockets not verified";return s;}
  // Cloth-colored cushion trim is not the playing boundary. Its cross-section has a
