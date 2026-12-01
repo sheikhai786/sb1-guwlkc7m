@@ -285,6 +285,18 @@ State detectBGRA(const uint8_t*p,int w,int h,int stride){
   double a=refined*3.141592653589793/180;s.aim={std::cos(a),std::sin(a)};s.aimConfidence=best;
  }
  observeGuide(s,p,w,h,stride);
+ // Portrait power profile only; rotated/unrecognized layouts remain unknown.
+ if(th>tw){std::vector<uint8_t> blue(w*h);
+  for(int y=int(t.top);y<int(t.bottom);++y)for(int x=0;x<int(t.left*.65);++x){auto c=im.at(x,y);blue[y*w+x]=c.b>130&&c.b>c.r+20&&c.g>c.r+20;}
+  int found=0;double fraction=-1;
+  for(auto b:components(blue,w,h)){double bw=b.r-b.l+1,bh=b.b-b.t+1;
+   if(bw<r||bw>r*5.5||bh<bw*.5||bh>(t.bottom-t.top)*.6||b.ids.size()<bw*bh*.6)continue;
+   if(b.t<t.top+(t.bottom-t.top)*.15||b.t>t.top+(t.bottom-t.top)*.3)continue;
+   ++found;fraction=std::clamp(bh/((t.bottom-t.top)*.55),0.,1.);
+  }
+  if(found==1)s.powerFraction=fraction;
+ }
+
  return s;
 }
 }

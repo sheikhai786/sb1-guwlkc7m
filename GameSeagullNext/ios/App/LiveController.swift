@@ -10,6 +10,7 @@ final class LiveController: NSObject, ObservableObject, AVPictureInPictureSample
     @Published var running = false
     @Published var config = Configuration()
     @Published var assisted = false
+    @Published var fullShotPreview = false
     @Published var flipPreview = UserDefaults.standard.bool(forKey: "flipPreview") {
         didSet { UserDefaults.standard.set(flipPreview, forKey: "flipPreview") }
     }
@@ -189,23 +190,33 @@ final class LiveController: NSObject, ObservableObject, AVPictureInPictureSample
                                       width: rect[2]*transform.scale, height: rect[3]*transform.scale))
                 c.restoreGState()
                 if guide {
-                    let lines = displayedLines(frame: frame, assisted: assisted, advanced: config.advanced, group: config.group, eightAllowed: config.eightAllowed)
+                    let lines = fullShotPreview && !assisted ? fullShotLines(frame) : displayedLines(frame: frame, assisted: assisted, advanced: config.advanced, group: config.group, eightAllowed: config.eightAllowed)
                     for line in lines {
                         let a = point(line.a); let b = point(line.b)
                         let colors: [UIColor] = [.white, .cyan, .systemOrange, .systemGreen, .lightGray]
                         let color = colors[max(0,min(4,line.role))]
-                        c.setLineDash(phase: 0, lengths: (line.role == 2 || line.role == 4) ? [5,4] : [])
+                        c.setLineDash(phase: 0, lengths: (fullShotPreview && !assisted || line.role == 2 || line.role == 4) ? [5,4] : [])
                         c.setLineCap(.round)
                         for (width, ink) in [(CGFloat(5),UIColor.black.withAlphaComponent(0.65)),(CGFloat(brightLines ? 2.5 : 1.8),color)] {
                             ink.setStroke(); c.setLineWidth(width)
                             c.move(to: a); c.addLine(to: b); c.strokePath()
                         }
                         c.setLineDash(phase: 0, lengths: [])
+                        if !(fullShotPreview && !assisted) {
                         let angle = atan2(b.y-a.y,b.x-a.x)
                         color.setFill(); c.move(to: b)
                         c.addLine(to: CGPoint(x: b.x-8*cos(angle-0.45), y: b.y-8*sin(angle-0.45)))
                         c.addLine(to: CGPoint(x: b.x-8*cos(angle+0.45), y: b.y-8*sin(angle+0.45)))
                         c.closePath(); c.fillPath()
+                        }
+                    }
+                    if fullShotPreview && !assisted && frame.fullShotComplete == true && !fullShotLines(frame).isEmpty {
+                        for path in frame.fullShotPaths ?? [] where !path.pocketed && path.points.count>1 {
+                            if let last=path.points.last,last.count==2,last.allSatisfy({$0.isFinite}) {
+                                let q=point(last);UIColor.systemYellow.setStroke();c.setLineWidth(1.5)
+                                c.strokeEllipse(in:CGRect(x:q.x-4,y:q.y-4,width:8,height:8))
+                            }
+                        }
                     }
                     if assisted, let shot = suggestion {
                         // Make the three different points explicit: object, pocket,
@@ -240,6 +251,10 @@ final class LiveController: NSObject, ObservableObject, AVPictureInPictureSample
             let message: String
             if !config.enabled { message = "Assistance disabled" }
             else if !guide { message = presentation.pauseMessage(at: now) }
+            else if fullShotPreview && !assisted {
+                if frame.fullShotComplete == true, let power=frame.powerFraction { message=String(format:"Estimated shot · pullback %.0f%%",power*100) }
+                else { message="Pull back cue in portrait · power estimate needed" }
+            }
             else if assisted {
                 if let shot = suggestion {
                     if guideMatchesSuggestion(frame: frame, shot: shot) { message = "Guide reaches green pocket. Power still matters." }
@@ -253,7 +268,7 @@ final class LiveController: NSObject, ObservableObject, AVPictureInPictureSample
             else if frame.objectObserved != true { message = "Gray dashes: calculated path, not stopping distance" }
             else { message = "White: cue. Cyan: hit ball. Orange: cue after hit." }
             let note = !guide ? "Old image only · no predictions" : (frame.scratch == true ? "Possible scratch · approximate" : "Geometric paths · power/spin not modeled")
-            footer(message, note: note)
+            footer(message, note: fullShotPreview && !assisted && guide ? "Provisional physics · endpoints not verified" : note)
         }
     }
     func pictureInPictureController(_ pictureInPictureController: AVPictureInPictureController, setPlaying playing: Bool) { paused = !playing }

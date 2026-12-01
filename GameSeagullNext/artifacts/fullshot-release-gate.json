@@ -1,0 +1,17 @@
+{
+  "criterion": "cue endpoint within two detected radii on selected held-out shot",
+  "passed": false,
+  "scope": "single selected-shot release check, not general accuracy",
+  "aimTime": 99.5,
+  "settledTime": 104,
+  "predicted": [
+    167.006,
+    316.421
+  ],
+  "observed": [
+    196.0,
+    493.5
+  ],
+  "errorPixels": 179.43696463382344,
+  "limitPixels": 11.0
+}

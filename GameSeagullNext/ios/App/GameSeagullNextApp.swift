@@ -9,7 +9,7 @@ import ReplayKit
                 ScrollView {
                     VStack(alignment: .leading, spacing: 18) {
                         Text("Seagull Next").font(.largeTitle.bold())
-                        Text("0.2.4 · Extended geometric paths").font(.caption).foregroundStyle(.secondary)
+                        Text("0.3.0 · Experimental full-shot estimate").font(.caption).foregroundStyle(.secondary)
                         Text("Extends the game’s visible aiming guides on your actual table. Keep the floating window clear of balls and pockets.").foregroundStyle(.secondary)
                         LivePreview(controller: live).frame(height: live.narrowViewer ? 320 : 185).background(.black).clipShape(RoundedRectangle(cornerRadius: 16))
                         Text(live.status).font(.callout).accessibilityLabel("Status: \(live.status)")
@@ -27,6 +27,8 @@ import ReplayKit
                         Text("Screen broadcasting can capture anything visible, including messages. The cropped table image and geometry stay on this iPhone; audio is discarded. Stop broadcasting in Control Center when finished.").font(.footnote).foregroundStyle(.secondary)
                         Divider()
                         Toggle("Enable assistance", isOn: $live.config.enabled)
+                        Toggle("Experimental full-shot estimate", isOn: $live.fullShotPreview)
+                        if live.fullShotPreview { Text("Current aim, portrait only. Pull back the cue to show estimated paths through collisions until rest. Power mapping and drag are preliminary; rebounds and spin are not calibrated. Suggested mode continues to use geometric recommendations.").font(.footnote).foregroundStyle(.secondary) }
                         Picker("Guidance", selection: $live.assisted) {
                             Text("Current aim").tag(false)
                             Text("Suggested shot").tag(true)

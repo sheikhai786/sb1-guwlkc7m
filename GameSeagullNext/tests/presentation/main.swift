@@ -166,3 +166,12 @@ check(drawableLines(reboundLines).count == 4,"viewer preserves four segments acr
 let estimatedLines = (0..<12).map { i in LineView(a: [Double(i),0], b: [Double(i+1),1], role: 4) }
 check(drawableLines(estimatedLines).count == 8,"estimated paths retain a bounded rendering budget")
 print("TOTAL: \(count) release presentation checks passed")
+let powerFrame = try JSONDecoder().decode(Frame.self, from: Data("""
+{"valid":true,"reason":"estimate","balls":[{"p":[0,0],"r":5,"kind":1}],"powerFraction":0.5,"fullShotComplete":true,"fullShotPaths":[{"ball":0,"pocketed":false,"points":[[0,0],[20,0],[20,10]]}]}
+""".utf8))
+check(fullShotLines(powerFrame).count==2,"complete power estimate preserves successive collision path segments")
+let missingPower = try JSONDecoder().decode(Frame.self, from: Data("""
+{"valid":true,"reason":"unknown power","balls":[],"powerFraction":-1,"fullShotComplete":true,"fullShotPaths":[]}
+""".utf8))
+check(fullShotLines(missingPower).isEmpty,"unknown power cannot render a full-shot estimate")
+print("TOTAL: \(count) full-shot presentation checks passed")

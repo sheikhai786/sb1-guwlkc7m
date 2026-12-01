@@ -26,6 +26,14 @@ int main(){
  check(std::abs(segmentDistance({12,0},{0,0},{10,0})-2)<1e-9,"segment endpoint clamp");
  auto overlap=scene();overlap.balls[1].p=overlap.balls[0].p+V{0,-9};
  check(optimize(overlap).empty(),"overlapping stationary detections cannot generate recommendations");
+ auto dynamicScene=scene();dynamicScene.railConfidence=.8;dynamicScene.guide.confidence=1;dynamicScene.aim={1,0};dynamicScene.balls.resize(1);dynamicScene.table.pockets.clear();dynamicScene.table.right=10000;
+ auto low=simulateShot(dynamicScene,.1),high=simulateShot(dynamicScene,.2);
+ check(low.complete&&high.complete,"full-shot integration terminates at rest");
+ check(high.ends[0].x>low.ends[0].x+50,"higher measured pullback produces a longer stopping distance");
+ check(!simulateShot(dynamicScene,-1).complete&&!simulateShot(dynamicScene,1.1).complete,"unknown or invalid power never generates a full-shot path");
+ dynamicScene.balls.push_back({{160,300},5,solid,1});dynamicScene.balls.push_back({{190,300},5,solid,1});
+ auto chain=simulateShot(dynamicScene,.2);check(chain.complete&&chain.ends[2].x>190,"full-shot model propagates secondary ball collisions");
+ dynamicScene.guide.confidence=0;check(!simulateShot(dynamicScene,.5).complete,"full-shot model requires verified aiming contact");
  auto extended=scene();extended.table.pockets.clear();extended.railConfidence=.8;
  extended.guide.contact={100,190};extended.guide.radius=5;extended.guide.confidence=1;extended.guide.ball=1;extended.aim={0,-1};
  auto estimated=predictObserved(extended);

@@ -34,7 +34,12 @@ func guideMatchesSuggestion(frame: Frame, shot: ShotView) -> Bool {
           ball >= 0, pocket >= 0, frame.guideBall == ball, frame.objectPocket == pocket else { return false }
     return true
 }
+struct FullPathView: Decodable { let ball: Int; let pocketed: Bool; let points: [[Double]] }
 struct Frame: Decodable {
+    let powerFraction: Double?
+    let fullShotComplete: Bool?
+    let fullShotSeconds: Double?
+    let fullShotPaths: [FullPathView]?
     let valid: Bool
     let reason: String
     let table: [Double]?
@@ -201,4 +206,19 @@ func drawableLines(_ lines: [LineView]) -> [LineView] {
         guard counts[line.role,default:0] < limit else { return false }
         counts[line.role,default:0] += 1;return true
     }
+}
+
+func fullShotLines(_ frame: Frame) -> [LineView] {
+    guard frame.valid, frame.fullShotComplete == true, let power=frame.powerFraction,
+          power.isFinite, power>0, power<=1, let paths=frame.fullShotPaths,
+          paths.count<=16, paths.reduce(0,{$0+$1.points.count})<=256 else { return [] }
+    var result:[LineView]=[]
+    for path in paths {
+        guard let balls=frame.balls, balls.indices.contains(path.ball), path.points.count>=2,
+              path.points.allSatisfy({$0.count==2 && $0.allSatisfy({$0.isFinite})}) else { continue }
+        for i in 1..<path.points.count {
+            result.append(LineView(a:path.points[i-1],b:path.points[i],role:balls[path.ball].kind==1 ? 2 : 1))
+        }
+    }
+    return result
 }

@@ -26,7 +26,7 @@ files[privacy] = obj('file:'+privacy, f'{{isa = PBXFileReference; lastKnownFileT
 assets = 'ios/App/Assets.xcassets'
 files[assets] = obj('file:'+assets, f'{{isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = {quote(assets)}; sourceTree = "<group>";}}')
 products=[]; targets=[]
-base={'IPHONEOS_DEPLOYMENT_TARGET':'16.0','SDKROOT':'iphoneos','SWIFT_VERSION':'5.0','CLANG_CXX_LANGUAGE_STANDARD':'c++17','CLANG_ENABLE_MODULES':'YES','CLANG_ENABLE_OBJC_ARC':'YES','TARGETED_DEVICE_FAMILY':'1,2','CURRENT_PROJECT_VERSION':'10','MARKETING_VERSION':'0.2.4','CODE_SIGN_STYLE':'Automatic','GENERATE_INFOPLIST_FILE':'NO'}
+base={'IPHONEOS_DEPLOYMENT_TARGET':'16.0','SDKROOT':'iphoneos','SWIFT_VERSION':'5.0','CLANG_CXX_LANGUAGE_STANDARD':'c++17','CLANG_ENABLE_MODULES':'YES','CLANG_ENABLE_OBJC_ARC':'YES','TARGETED_DEVICE_FAMILY':'1,2','CURRENT_PROJECT_VERSION':'11','MARKETING_VERSION':'0.3.0','CODE_SIGN_STYLE':'Automatic','GENERATE_INFOPLIST_FILE':'NO'}
 for name,ext in [('GameSeagullNext',False),('Broadcast',True)]:
     product=obj(name+':product',f'{{isa = PBXFileReference; explicitFileType = {"wrapper.app-extension" if ext else "wrapper.application"}; path = {name}.{"appex" if ext else "app"}; sourceTree = BUILT_PRODUCTS_DIR;}}')
     products.append(product)
