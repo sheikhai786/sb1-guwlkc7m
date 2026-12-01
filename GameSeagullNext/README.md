@@ -1,6 +1,6 @@
 # GameSeagull Next — engineering prototype
 
-**The app compiles on GitHub and earlier releases have been installed by the user through AltStore. Version 0.2.3 includes the final code-audit fixes described in `docs/FINAL_BUG_CHECK.md`; final PiP fit and device shot accuracy remain unverified. No purchase is required.**
+**The app compiles on GitHub and earlier releases have been installed by the user through AltStore. Version 0.2.4 includes the final code-audit fixes described in `docs/FINAL_BUG_CHECK.md`; final PiP fit and device shot accuracy remain unverified. No purchase is required.**
 
 The original goal was a $0, no-jailbreak, iPhone-only live GamePigeon aiming overlay. No verified route satisfying all those conditions was found. Ordinary signing cannot give a separate app the ability to draw transparent, table-aligned lines inside the installed GamePigeon extension.
 

@@ -112,8 +112,17 @@ Prediction predictObserved(const State&s){
   State after=s;after.balls[ci].p=g.contact;
   // Extend only a direction actually drawn by the game. Do not fabricate the
   // collision normal from noisy ball centers when a visible stub is absent.
-  if(g.objectObserved)trace(after,s.balls[g.ball].p+g.objectDirection*.05,g.objectDirection,s.balls[g.ball].r,g.ball,0,1,out,false);
-  if(g.cueAfterObserved){after.balls[g.ball].p=after.balls[g.ball].p+unit(s.balls[g.ball].p-g.contact)*(r*.15);trace(after,g.contact+g.cueAfterDirection*.05,g.cueAfterDirection,r,ci,0,2,out,false);}
+  if(g.objectObserved)trace(after,s.balls[g.ball].p+g.objectDirection*.05,g.objectDirection,s.balls[g.ball].r,g.ball,3,1,out,false);
+  if(!g.objectObserved&&s.railConfidence>.7){
+   // Geometric fallback, explicitly dashed: not an observed departure or a
+   // stopping-distance prediction. Reject poorly matched contact geometry.
+   V delta=s.balls[g.ball].p-g.contact;V n=unit(delta);
+   double transfer=dot(s.aim,n);
+   if(std::abs(length(delta)-(s.balls[g.ball].r+r))<r*.25&&transfer>.15){
+    trace(after,s.balls[g.ball].p+n*.05,n,s.balls[g.ball].r,g.ball,3,4,out,false);
+   }
+  }
+  if(g.cueAfterObserved){after.balls[g.ball].p=after.balls[g.ball].p+unit(s.balls[g.ball].p-g.contact)*(r*.15);trace(after,g.contact+g.cueAfterDirection*.05,g.cueAfterDirection,r,ci,3,2,out,false);}
  }else if(g.rail>=0&&s.railConfidence>.7){
   // One ideal reflection, anchored at the GAME's observed contact point.
   V direction=s.aim;if(g.rail<2)direction.x=-direction.x;else direction.y=-direction.y;
@@ -131,7 +140,7 @@ Prediction predictObserved(const State&s){
    }
   }
   // End at the next event; do not invent secondary collisions after a bank.
-  trace(anchored,g.contact+direction*.05,direction,r,ci,0,4,out,false);
+  trace(anchored,g.contact+direction*.05,direction,r,ci,3,4,out,false);
  }
  return out;
 }
@@ -176,7 +185,7 @@ static bool stableDirect(const State&s,int ci,int bi,int pi,V direction){
   }
  return true;
 }
-static bool legal(const Ball&b,const Options&o){if(b.kind==cue)return false;if(b.kind==eight)return o.eightAllowed;return o.group==unknown||b.kind==o.group;}
+static bool legal(const Ball&b,const Options&o){if(b.kind==cue||b.kind==unknown)return false;if(b.kind==eight)return o.eightAllowed;return o.group==unknown||b.kind==o.group;}
 std::vector<Shot> optimize(const State&s,const Options&o){
  std::vector<Shot> shots;int ci=cueIndex(s);if(!s.valid||ci<0)return shots;
  // A physically overlapping stationary detection has no trustworthy ghost

@@ -197,7 +197,7 @@ func drawableLines(_ lines: [LineView]) -> [LineView] {
     return lines.filter { line in
         guard (0...4).contains(line.role), line.a.count == 2, line.b.count == 2,
               (line.a+line.b).allSatisfy({ $0.isFinite }) else { return false }
-        let limit = line.role == 3 ? 3 : (line.role == 2 ? 1 : 2)
+        let limit = line.role == 3 ? 3 : (line.role == 4 ? 8 : 4)
         guard counts[line.role,default:0] < limit else { return false }
         counts[line.role,default:0] += 1;return true
     }

@@ -60,3 +60,7 @@ The app remains a manual PiP assistant. It does not control GamePigeon or draw t
 ## 0.2.3 color regression
 
 107 core checks, including 18 synthetic cloth color/brightness scenes; 192 stress cases; 84 private occlusion variants including red felt. All passed locally. Real red-table shot accuracy remains unverified because the supplied frame has a hidden pocket. See release notes for scope.
+
+## 0.2.4 verification
+
+114 core checks and 192 stress cases passed locally. The six latest private screenshot fixtures all passed table/unique-cue validation; the two duplicated green frames now recognize an outgoing object guide and exclude the reported cue-stick false ball. All 84 occlusion variants remain rejected. The 264-frame recording replay returned 246 valid detector states, 11 cue ambiguities, and 141 recognized contact guides. Frames include motion/transitions; these counts are not accuracy. No power-based full-shot acceptance has passed.

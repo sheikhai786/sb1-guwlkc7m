@@ -149,7 +149,7 @@ State detectBGRA(const uint8_t*p,int w,int h,int stride){
  for(auto&b:s.balls){int white=0,dark=0,total=0,outerWhite=0,outer=0,colored=0;
   for(int y=int(b.p.y-b.r);y<=b.p.y+b.r;++y)for(int x=int(b.p.x-b.r);x<=b.p.x+b.r;++x){double dist=length(V{double(x),double(y)}-b.p);if(dist>b.r*.85)continue;auto c=im.at(x,y);int hi=std::max({c.r,c.g,c.b}),lo=std::min({c.r,c.g,c.b});bool isWhite=lo>175&&hi-lo<48;white+=isWhite;dark+=hi<65;colored+=hi-lo>55;++total;if(dist>b.r*.55){outerWhite+=isWhite;++outer;}}
   double wf=double(white)/std::max(1,total),df=double(dark)/std::max(1,total),ow=double(outerWhite)/std::max(1,outer);
-  b.kind=wf>.82?cue:(df>.48&&double(colored)/std::max(1,total)<.12)?eight:ow>.28?stripe:solid;
+  b.kind=wf>.82?cue:(df>.25&&double(colored)/std::max(1,total)<.12)?eight:ow>.28?stripe:solid;
  }
  if(s.balls.empty()||s.balls.size()>16){s.reason="Ball segmentation uncertain";return s;}
  
@@ -159,9 +159,45 @@ State detectBGRA(const uint8_t*p,int w,int h,int stride){
  // Verify dark pocket mouths near geometrical anchors; do not silently assume six detected pockets.
  for(V a:anchors){double sx=0,sy=0;int count=0;for(int y=int(a.y-r*1.6);y<=a.y+r*1.6;++y)for(int x=int(a.x-r*1.6);x<=a.x+r*1.6;++x){auto c=im.at(x,y);if(std::max({c.r,c.g,c.b})<48){sx+=x;sy+=y;++count;}}
   if(count>r*r*.35)t.pockets.push_back({sx/count,sy/count});
+  else {
+   // Selected pockets glow cyan instead of black. Require a compact cyan
+   // patch at the anchor, distinct from the estimated cloth hue.
+   double gx=0,gy=0;int glow=0;
+   for(int y=int(a.y-r*1.6);y<=a.y+r*1.6;++y)for(int x=int(a.x-r*1.6);x<=a.x+r*1.6;++x){
+    auto c=im.at(x,y);if(!felt(c)&&c.b>65&&c.b>c.g*1.12&&c.g>c.r*1.4){gx+=x;gy+=y;++glow;}
+   }
+   int outerGlow=0;
+   for(int k=0;k<32;++k){double angle=k*6.283185307179586/32;auto c=im.at(int(a.x+std::cos(angle)*r*2.5),int(a.y+std::sin(angle)*r*2.5));outerGlow+=!felt(c)&&c.b>65&&c.b>c.g*1.12&&c.g>c.r*1.4;}
+   if(glow>r*r*.65&&outerGlow<8&&length(V{gx/glow,gy/glow}-a)<r)t.pockets.push_back({gx/glow,gy/glow});
+  }
  }
  t.pocketRadius=r*1.65;
  int cueCount=0,ci=-1;for(int i=0;i<(int)s.balls.size();++i)if(s.balls[i].kind==cue){++cueCount;ci=i;}
+ if(cueCount==0){
+  // Conservative recovery: bright disk core AND a unique connected game guide.
+  // A scene-wide radius estimate may include cloth at the cue's perimeter.
+  for(auto& b:s.balls){int white=0,total=0;
+   for(int y=int(b.p.y-b.r*.55);y<=b.p.y+b.r*.55;++y)for(int x=int(b.p.x-b.r*.55);x<=b.p.x+b.r*.55;++x){
+    if(length(V{double(x),double(y)}-b.p)>b.r*.55)continue;
+    auto c=im.at(x,y);white+=std::min({c.r,c.g,c.b})>190&&std::max({c.r,c.g,c.b})-std::min({c.r,c.g,c.b})<35;++total;
+   }
+   if(total>0&&double(white)/total>.95)b.kind=cue;
+  }
+  // All promoted candidates must pass the connected-guide check below.
+  cueCount=-1;
+ }
+ if(cueCount>1||cueCount==-1){
+  // A mostly white stripe can resemble the cue at capture resolution. Require
+  // a connected observed guide for exactly one candidate; never choose by brightness alone.
+  int connected=0,selected=-1;
+  for(int candidate=0;candidate<int(s.balls.size());++candidate)if(s.balls[candidate].kind==cue){
+   State probe=s;probe.valid=true;
+   for(int j=0;j<int(probe.balls.size());++j)if(j!=candidate&&probe.balls[j].kind==cue)probe.balls[j].kind=stripe;
+   observeGuide(probe,p,w,h,stride);
+   if(probe.guide.confidence>=.62){++connected;selected=candidate;}
+  }
+  if(connected==1){for(int j=0;j<int(s.balls.size());++j)if(j!=selected&&s.balls[j].kind==cue)s.balls[j].kind=stripe;ci=selected;cueCount=1;}
+ }
  if(cueCount!=1){s.reason="Cue ball ambiguous";return s;}
  if(t.pockets.size()!=6){s.reason="Six pockets not verified";return s;}
  // Cloth-colored cushion trim is not the playing boundary. Its cross-section has a

@@ -1,7 +1,15 @@
-# 0.2.3 — Adaptive cloth color
+# 0.2.4 — Detection fixes and longer geometric trajectories
 
-Replaces the green-only felt classifier with dominant circular-hue estimation and saturation matching. Ball contrast normalization and cushion seam detection use the strongest color channel rather than green. Dark viewer detection remains separate from cloth matching.
+Changes:
+- Guide-confirmed recovery when a bright cue is misclassified as a stripe; ambiguity remains rejected unless exactly one candidate has a connected contact circle.
+- Short contact-ring search with an independently checked connecting line.
+- Cyan selected-pocket detection requires a localized patch distinct from cloth; obstruction checks remain enabled.
+- Cue-stick fragment exclusion searches a narrow strip around its centerline, preventing the reported false target.
+- More conservative black/white eight-ball classification; unknown balls are excluded from recommendations.
+- Outgoing guide fit tolerates a displaced shaded-ball center using a linear pixel fit.
+- Up to three geometric cushion rebounds, stopping on a pocket, jaw or another ball. A consistent contact without a visible outgoing stub can show a gray dashed calculated object path.
+- Viewer no longer truncates cue-departure segments to 65 display pixels; segment budgets allow the extended paths.
 
-Validated 107 C++ checks (including 18 synthetic color/brightness scenes with table/balls/pockets and observed-contact assertions), 192 deterministic stress cases, and 84 private screenshot occlusion variants. The supplied red screenshot now reaches the viewer-obstruction check rather than failing table-color segmentation. Its hidden top-right pocket prevents validation of a complete red-table shot. Synthetic colors are not proof of compatibility or shot accuracy for every GamePigeon skin. Gray, very dark and patterned cloth and other geometries remain unverified.
+Limits: these are geometric paths, not measured stopping positions. No power-to-speed calibration or full multi-ball dynamic simulation is enabled. No automatic cue control. Spin, friction and exact GamePigeon pocket behavior remain uncalibrated. Three rebounds are a bounded horizon, not a promise that the ball has enough power to travel that far. This release is not a finalized power-aware aimbot.
 
-Keep Narrow side viewer enabled; resize/place PiP clear of the playing surface and pockets. This change cannot recover hidden balls or pockets. Capture and prediction remain on-device; no automatic cue control is implemented.
+The supplied screenshots and recording are development fixtures; detection acceptance and test counts are not pocketing accuracy. Full device gameplay validation remains outstanding.

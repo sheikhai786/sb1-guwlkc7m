@@ -191,12 +191,7 @@ final class LiveController: NSObject, ObservableObject, AVPictureInPictureSample
                 if guide {
                     let lines = displayedLines(frame: frame, assisted: assisted, advanced: config.advanced, group: config.group, eightAllowed: config.eightAllowed)
                     for line in lines {
-                        let a = point(line.a); var b = point(line.b)
-                        // Residual cue motion is an initial direction, not a power/distance promise.
-                        if line.role == 2 {
-                            let dx=b.x-a.x, dy=b.y-a.y, length=hypot(dx,dy)
-                            if length > 65 { b = CGPoint(x: a.x+dx*65/length, y: a.y+dy*65/length) }
-                        }
+                        let a = point(line.a); let b = point(line.b)
                         let colors: [UIColor] = [.white, .cyan, .systemOrange, .systemGreen, .lightGray]
                         let color = colors[max(0,min(4,line.role))]
                         c.setLineDash(phase: 0, lengths: (line.role == 2 || line.role == 4) ? [5,4] : [])
@@ -255,9 +250,9 @@ final class LiveController: NSObject, ObservableObject, AVPictureInPictureSample
             }
             else if frame.prediction?.isEmpty ?? true { message = "Waiting for the game's aiming circle" }
             else if (frame.guideRail ?? -1) >= 0 { message = "White: game guide. Dashes: estimated bank." }
-            else if frame.objectObserved != true { message = "Contact found; outgoing guide unclear" }
+            else if frame.objectObserved != true { message = "Gray dashes: calculated path, not stopping distance" }
             else { message = "White: cue. Cyan: hit ball. Orange: cue after hit." }
-            let note = !guide ? "Old image only · no predictions" : (frame.scratch == true ? "Possible scratch · approximate" : "Approximate · spin/power unmeasured")
+            let note = !guide ? "Old image only · no predictions" : (frame.scratch == true ? "Possible scratch · approximate" : "Geometric paths · power/spin not modeled")
             footer(message, note: note)
         }
     }

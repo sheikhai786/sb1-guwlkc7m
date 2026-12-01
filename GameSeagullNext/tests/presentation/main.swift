@@ -161,3 +161,8 @@ let eightFrame=try! JSONDecoder().decode(Frame.self,from:Data(eightJSON.utf8))
 check(displaySuggestion(eightFrame,advanced:false,eightAllowed:false)==nil,"revoking eight-ball permission hides buffered eight-ball advice immediately")
 check(displaySuggestion(eightFrame,advanced:false,eightAllowed:true) != nil,"explicit eight-ball permission allows its eligible candidate")
 print("TOTAL: \(count) final-audit presentation checks passed")
+let reboundLines = (0..<4).map { i in LineView(a: [Double(i),0], b: [Double(i+1),1], role: 1) }
+check(drawableLines(reboundLines).count == 4,"viewer preserves four segments across three cushion rebounds")
+let estimatedLines = (0..<12).map { i in LineView(a: [Double(i),0], b: [Double(i+1),1], role: 4) }
+check(drawableLines(estimatedLines).count == 8,"estimated paths retain a bounded rendering budget")
+print("TOTAL: \(count) release presentation checks passed")

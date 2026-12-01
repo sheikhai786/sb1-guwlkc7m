@@ -9,7 +9,7 @@ import ReplayKit
                 ScrollView {
                     VStack(alignment: .leading, spacing: 18) {
                         Text("Seagull Next").font(.largeTitle.bold())
-                        Text("0.2.3 · Adaptive cloth detection").font(.caption).foregroundStyle(.secondary)
+                        Text("0.2.4 · Extended geometric paths").font(.caption).foregroundStyle(.secondary)
                         Text("Extends the game’s visible aiming guides on your actual table. Keep the floating window clear of balls and pockets.").foregroundStyle(.secondary)
                         LivePreview(controller: live).frame(height: live.narrowViewer ? 320 : 185).background(.black).clipShape(RoundedRectangle(cornerRadius: 16))
                         Text(live.status).font(.callout).accessibilityLabel("Status: \(live.status)")
